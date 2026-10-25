@@ -44,7 +44,7 @@
             outline-offset: 2px;
         }
     </style>
-    @vite('resources/css/app.css')
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#2E5B44">
 </head>
