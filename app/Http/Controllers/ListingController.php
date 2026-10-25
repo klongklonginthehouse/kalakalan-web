@@ -5,6 +5,10 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ClaimListingRequest;
 use App\Http\Requests\StoreListingRequest;
 use App\Models\Listing;
+use App\Notifications\ClaimAccepted;
+use App\Notifications\ClaimDeclined;
+use App\Notifications\ClaimRequested;
+use App\Notifications\ListingCompleted;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -88,6 +92,8 @@ class ListingController extends Controller
             return back()->with('error', 'Someone else just requested this one. Try another listing — there is usually more nearby.');
         }
 
+        $listing->user->notify(new ClaimRequested($listing->fresh()));
+
         return back()->with('status', 'Request sent. The poster will confirm, and their contact details will stay hidden until they do.');
     }
 
@@ -99,6 +105,8 @@ class ListingController extends Controller
 
         $listing->update(['status' => 'claimed']);
 
+        $listing->claimer->notify(new ClaimAccepted($listing));
+
         return back()->with('status', 'Request accepted. Your contact details are now visible to ' . ($listing->claimer->name ?? 'the requester') . '.');
     }
 
@@ -108,12 +116,16 @@ class ListingController extends Controller
         abort_unless($listing->user_id === $request->user()->id, 403);
         abort_unless($listing->status === 'requested', 409);
 
+        $claimer = $listing->claimer;
+
         $listing->update([
             'status' => 'available',
             'claimed_by' => null,
             'claimed_at' => null,
             'scheduled_pickup_at' => null,
         ]);
+
+        $claimer->notify(new ClaimDeclined($listing));
 
         return back()->with('status', 'Request declined. The item is available again.');
     }
@@ -143,6 +155,8 @@ class ListingController extends Controller
             'status' => 'completed',
             'completed_at' => now(),
         ]);
+
+        $listing->claimer->notify(new ListingCompleted($listing));
 
         return back()->with('status', 'Marked as picked up. Thanks for keeping it out of the landfill.');
     }

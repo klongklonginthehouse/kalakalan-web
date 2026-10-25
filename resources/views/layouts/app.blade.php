@@ -46,7 +46,9 @@
     </style>
     @vite('resources/css/app.css')
 </head>
-<body class="page-enter bg-kraft text-ink font-body min-h-screen flex flex-col antialiased selection:bg-marigold selection:text-ink">
+<body x-data="{ notificationsOpen: false }"
+     class="page-enter bg-kraft text-ink font-body min-h-screen flex flex-col antialiased selection:bg-marigold selection:text-ink"
+     @click.outside="notificationsOpen = false">
 
     <header class="border-b border-ink px-6 py-4 flex flex-wrap items-center justify-between gap-y-3 bg-kraft sticky top-0 z-30">
         <a href="{{ route('listings.index') }}" class="flex flex-col group brand-logo">
@@ -99,6 +101,100 @@
                     <a href="{{ route('listings.create') }}" class="btn-interactive btn-primary px-4 py-2 bg-leaf text-white font-semibold text-xs uppercase tracking-wider border border-ink">
                         Post something
                     </a>
+
+                    {{-- Notification Bell --}}
+                    <div class="relative" x-data="{ open: false }">
+                        <button type="button"
+                                class="btn-interactive relative p-2 text-ink hover:text-leaf transition-colors"
+                                aria-label="Notifications"
+                                aria-expanded="false"
+                                aria-haspopup="true"
+                                @click="open = !open">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                            </svg>
+                            @php $unreadCount = auth()->user()->unreadNotifications->count(); @endphp
+                            @if ($unreadCount > 0)
+                                <span class="absolute -top-1 -right-1 bg-rust text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center">
+                                    {{ $unreadCount > 9 ? '9+' : $unreadCount }}
+                                </span>
+                            @endif
+                        </button>
+
+                        <div x-show="open"
+                             x-transition:enter="transition ease-out duration-150"
+                             x-transition:enter-start="opacity-0 transform -translate-y-1"
+                             x-transition:enter-end="opacity-100 transform translate-y-0"
+                             x-transition:leave="transition ease-in duration-100"
+                             x-transition:leave-start="opacity-100 transform translate-y-0"
+                             x-transition:leave-end="opacity-0 transform -translate-y-1"
+                             @click.outside="open = false"
+                             class="absolute right-0 mt-2 w-80 bg-card border-2 border-ink shadow-lg rounded-md z-50"
+                             role="menu" aria-label="Notifications">
+                            <div class="px-4 py-3 border-b border-ink flex items-center justify-between">
+                                <h3 class="font-display font-bold text-sm">Notifications</h3>
+                                @if ($unreadCount > 0)
+                                    <form action="{{ route('notifications.mark-all-read') }}" method="POST" class="inline">
+                                        @csrf
+                                        <button type="submit" class="text-xs text-leaf hover:text-ink underline">Mark all read</button>
+                                    </form>
+                                @endif
+                            </div>
+                            <div class="max-h-96 overflow-y-auto">
+                                @if (auth()->user()->unreadNotifications->isEmpty() && auth()->user()->readNotifications->isEmpty())
+                                    <p class="px-4 py-6 text-center text-sm text-inksoft">No notifications yet</p>
+                                @else
+                                    @foreach (auth()->user()->notifications->take(10) as $notification)
+                                        @php
+                                            $data = $notification->data;
+                                            $isUnread = !$notification->read_at;
+                                        @endphp
+                                        <div class="px-4 py-3 border-b border-line hover:bg-kraft/50 transition-colors
+                                            @if ($isUnread) bg-white @else bg-kraft/30 @endif"
+                                             role="menuitem">
+                                            <div class="flex items-start gap-2">
+                                                @if ($data['type'] ?? '' === 'claim_requested')
+                                                    <svg class="w-5 h-5 text-leaf shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                                @elseif ($data['type'] ?? '' === 'claim_accepted')
+                                                    <svg class="w-5 h-5 text-leaf shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                                @elseif ($data['type'] ?? '' === 'claim_declined')
+                                                    <svg class="w-5 h-5 text-rust shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+                                                @elseif ($data['type'] ?? '' === 'listing_completed')
+                                                    <svg class="w-5 h-5 text-leaf shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                                @else
+                                                    <svg class="w-5 h-5 text-ink shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 16a3 3 0 100-6 3 3 0 000 6z"/></svg>
+                                                @endif
+                                                <div class="flex-1 min-w-0">
+                                                    <p class="text-sm font-medium text-ink @if ($isUnread) font-semibold @endif truncate">
+                                                        @if ($data['type'] ?? '' === 'claim_requested')
+                                                            {{ $data['claimer_name'] ?? 'Someone' }} requested <strong>{{ $data['listing_title'] ?? 'your listing' }}</strong>
+                                                        @elseif ($data['type'] ?? '' === 'claim_accepted')
+                                                            Your request for <strong>{{ $data['listing_title'] ?? 'an item' }}</strong> was accepted
+                                                        @elseif ($data['type'] ?? '' === 'claim_declined')
+                                                            Your request for <strong>{{ $data['listing_title'] ?? 'an item' }}</strong> was declined
+                                                        @elseif ($data['type'] ?? '' === 'listing_completed')
+                                                            <strong>{{ $data['listing_title'] ?? 'Your listing' }}</strong> was picked up
+                                                        @else
+                                                            {{ $notification->type }}
+                                                        @endif
+                                                    </p>
+                                                    <p class="text-xs text-inksoft truncate">{{ $notification->created_at->diffForHumans() }}</p>
+                                                </div>
+                                            </div>
+                                            @if ($isUnread)
+                                                <form action="{{ route('notifications.mark-read', $notification) }}" method="POST" class="inline ml-2">
+                                                    @csrf
+                                                    <button type="submit" class="text-xs text-leaf hover:text-ink" aria-label="Mark as read">✓</button>
+                                                </form>
+                                            @endif
+                                        </div>
+                                    @endforeach
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+
                     <form method="POST" action="{{ route('logout') }}" class="inline" id="logout-form">
                         @csrf
                         <button type="submit" class="btn-interactive text-sm font-medium text-ink hover:underline">Log out</button>

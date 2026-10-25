@@ -19,9 +19,16 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 });
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+    // Email verification routes (accessible to unverified users)
+    Route::get('/email/verify', [AuthController::class, 'showVerificationNotice'])->name('verification.notice');
+    Route::get('/email/verify/{id}/{hash}', [AuthController::class, 'verifyEmail'])->name('verification.verify');
+    Route::post('/email/verification-notification', [AuthController::class, 'resendVerificationEmail'])->name('verification.send');
+});
+
+Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/listings/create', [ListingController::class, 'create'])->name('listings.create');
     Route::post('/listings', [ListingController::class, 'store'])->name('listings.store');
     Route::post('/listings/{listing}/claim', [ListingController::class, 'claim'])->name('listings.claim')->middleware('throttle:claim');
@@ -41,13 +48,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 });
 
-// Email verification routes (accessible to unverified users)
-Route::middleware('auth')->group(function () {
-    Route::get('/email/verify', [AuthController::class, 'showVerificationNotice'])->name('verification.notice');
-    Route::get('/email/verify/{id}/{hash}', [AuthController::class, 'verifyEmail'])->name('verification.verify');
-    Route::post('/email/verification-notification', [AuthController::class, 'resendVerificationEmail'])->name('verification.send');
-});
-
 // Password reset routes (guest)
 Route::middleware('guest')->group(function () {
     Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('password.request');
@@ -61,4 +61,17 @@ Route::middleware(['auth', 'can:admin'])->prefix('admin')->name('admin.')->group
     Route::post('/users/{user}/verify', [AdminController::class, 'verifyUser'])->name('users.verify');
     Route::post('/users/{user}/unverify', [AdminController::class, 'unverifyUser'])->name('users.unverify');
     Route::delete('/listings/{listing}', [AdminController::class, 'destroyListing'])->name('listings.destroy');
+});
+
+// Notification routes
+Route::middleware('auth')->group(function () {
+    Route::post('/notifications/{notification}/read', function (\Illuminate\Notifications\DatabaseNotification $notification) {
+        $notification->markAsRead();
+        return back();
+    })->name('notifications.mark-read');
+
+    Route::post('/notifications/mark-all-read', function (Request $request) {
+        $request->user()->unreadNotifications->markAsRead();
+        return back();
+    })->name('notifications.mark-all-read');
 });

@@ -19,7 +19,10 @@
     </form>
 
     <p class="text-sm text-inksoft mt-4">
-        <a href="{{ route('logout') }}" class="underline underline-offset-2 text-ink">Log out</a>
+        <form method="POST" action="{{ route('logout') }}" class="inline">
+            @csrf
+            <button type="submit" class="btn-interactive text-sm font-medium text-ink hover:underline">Log out</button>
+        </form>
     </p>
 </section>
 @endsection
