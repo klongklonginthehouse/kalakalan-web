@@ -11,9 +11,9 @@ Route::view('/about', 'about')->name('about');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register');
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -21,7 +21,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('/listings/create', [ListingController::class, 'create'])->name('listings.create');
     Route::post('/listings', [ListingController::class, 'store'])->name('listings.store');
-    Route::post('/listings/{listing}/claim', [ListingController::class, 'claim'])->name('listings.claim');
+    Route::post('/listings/{listing}/claim', [ListingController::class, 'claim'])->name('listings.claim')->middleware('throttle:claim');
     Route::post('/listings/{listing}/accept', [ListingController::class, 'acceptClaim'])->name('listings.accept');
     Route::post('/listings/{listing}/decline', [ListingController::class, 'declineClaim'])->name('listings.decline');
     Route::post('/listings/{listing}/unclaim', [ListingController::class, 'unclaim'])->name('listings.unclaim');
