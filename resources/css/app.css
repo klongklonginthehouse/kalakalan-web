@@ -9,3 +9,295 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+/* ========================================
+   Custom Animation System
+   Based on Emil Kowalski's design engineering philosophy
+   ======================================== */
+
+/* Custom easing curves as CSS custom properties */
+:root {
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    
+    --duration-fast: 120ms;
+    --duration-base: 200ms;
+    --duration-slow: 300ms;
+}
+
+/* ========================================
+   Page Entrance Animations
+   Using @starting-style for zero-JS entry animations
+   ======================================== */
+
+.page-enter {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity var(--duration-base) var(--ease-out),
+                transform var(--duration-base) var(--ease-out);
+}
+
+.page-enter::starting-style {
+    opacity: 0;
+    transform: translateY(16px);
+}
+
+/* Staggered form field entrance */
+.form-stagger > * {
+    opacity: 0;
+    transform: translateY(12px);
+    animation: form-field-enter var(--duration-base) var(--ease-out) forwards;
+}
+
+.form-stagger > *:nth-child(1) { animation-delay: 0ms; }
+.form-stagger > *:nth-child(2) { animation-delay: 40ms; }
+.form-stagger > *:nth-child(3) { animation-delay: 80ms; }
+.form-stagger > *:nth-child(4) { animation-delay: 120ms; }
+.form-stagger > *:nth-child(5) { animation-delay: 160ms; }
+.form-stagger > *:nth-child(6) { animation-delay: 200ms; }
+.form-stagger > *:nth-child(7) { animation-delay: 240ms; }
+
+@keyframes form-field-enter {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ========================================
+   Button Micro-interactions
+   Press feedback with scale + blur
+   ======================================== */
+
+.btn-interactive {
+    transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.btn-interactive:active {
+    transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .btn-interactive:hover {
+        transform: scale(1.02);
+    }
+}
+
+/* Primary button with content transition */
+.btn-primary {
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.btn-primary:active::after {
+    opacity: 0.1;
+}
+
+/* ========================================
+   Notification/Toast Animations
+   Slide in from top, fade out
+   ======================================== */
+
+.notification-enter {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity var(--duration-base) var(--ease-out),
+                transform var(--duration-base) var(--ease-out);
+}
+
+.notification-enter::starting-style {
+    opacity: 0;
+    transform: translateY(-16px);
+}
+
+.notification-exit {
+    opacity: 0;
+    transform: translateY(-16px);
+    transition: opacity var(--duration-fast) var(--ease-in-out),
+                transform var(--duration-fast) var(--ease-in-out);
+}
+
+/* ========================================
+   Input Focus Animations
+   Subtle border color transition
+   ======================================== */
+
+.input-animated {
+    transition: border-color var(--duration-fast) var(--ease-out),
+                box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.input-animated:focus {
+    border-color: #2E5B44;
+    box-shadow: 0 0 0 3px rgba(46, 91, 68, 0.15);
+}
+
+/* ========================================
+   Navigation Link Transitions
+   Smooth underline animation
+   ======================================== */
+
+.nav-link {
+    position: relative;
+    transition: color var(--duration-fast) var(--ease-out);
+}
+
+.nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform var(--duration-base) var(--ease-out);
+}
+
+.nav-link:hover::after,
+.nav-link[aria-current="page"]::after {
+    transform: scaleX(1);
+    transform-origin: left;
+}
+
+/* ========================================
+   Card Hover Animations
+   Subtle lift with shadow
+   ======================================== */
+
+.card-interactive {
+    transition: transform var(--duration-base) var(--ease-out),
+                box-shadow var(--duration-base) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .card-interactive:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px -8px rgba(26, 26, 26, 0.15);
+    }
+}
+
+/* ========================================
+   View Transitions API Support
+   For smooth page transitions in modern browsers
+   ======================================== */
+
+@view-transition {
+    navigation: auto;
+}
+
+/* Fallback for browsers without View Transitions */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: var(--duration-base);
+    animation-timing-function: var(--ease-out);
+}
+
+::view-transition-old(root) {
+    animation-name: fade-out;
+}
+
+::view-transition-new(root) {
+    animation-name: fade-in;
+}
+
+@keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+/* ========================================
+   Reduced Motion Support
+   Respects user's accessibility preferences
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .page-enter,
+    .form-stagger > *,
+    .btn-interactive,
+    .btn-primary::after,
+    .notification-enter,
+    .notification-exit,
+    .input-animated,
+    .nav-link,
+    .nav-link::after,
+    .card-interactive {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+    
+    .form-stagger > * {
+        opacity: 1;
+        transform: none;
+    }
+    
+    .page-enter::starting-style {
+        opacity: 1;
+        transform: none;
+    }
+    
+    .notification-enter::starting-style {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* ========================================
+   Loading State Animations
+   For form submissions
+   ======================================== */
+
+.btn-loading {
+    position: relative;
+    color: transparent !important;
+    pointer-events: none;
+}
+
+.btn-loading::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    top: 50%;
+    left: 50%;
+    margin: -10px 0 0 -10px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ========================================
+   Logo/Brand Animation
+   Subtle pulse on hover
+   ======================================== */
+
+.brand-logo {
+    transition: transform var(--duration-slow) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .brand-logo:hover {
+        transform: scale(1.03);
+    }
+}

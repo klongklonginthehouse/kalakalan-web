@@ -68,4 +68,40 @@ class AuthController extends Controller
 
         return redirect('/');
     }
+
+    // Email verification methods
+    public function showVerificationNotice(Request $request)
+    {
+        return $request->user()->hasVerifiedEmail()
+            ? redirect()->route('listings.index')
+            : view('auth.verify-email');
+    }
+
+    public function verifyEmail(Request $request, $id, $hash)
+    {
+        $user = User::findOrFail($id);
+
+        if (! hash_equals((string) $hash, sha256($user->getEmailForVerification()))) {
+            throw new \Illuminate\Auth\Access\AuthorizationException;
+        }
+
+        if ($user->hasVerifiedEmail()) {
+            return redirect()->route('listings.index')->with('status', 'Email already verified.');
+        }
+
+        $user->markEmailAsVerified();
+
+        return redirect()->route('listings.index')->with('status', 'Email verified successfully.');
+    }
+
+    public function resendVerificationEmail(Request $request)
+    {
+        if ($request->user()->hasVerifiedEmail()) {
+            return redirect()->route('listings.index');
+        }
+
+        $request->user()->sendEmailVerificationNotification();
+
+        return back()->with('status', 'Verification link sent!');
+    }
 }

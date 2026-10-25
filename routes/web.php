@@ -16,7 +16,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     Route::get('/listings/create', [ListingController::class, 'create'])->name('listings.create');
@@ -26,6 +26,13 @@ Route::middleware('auth')->group(function () {
     Route::post('/listings/{listing}/decline', [ListingController::class, 'declineClaim'])->name('listings.decline');
     Route::post('/listings/{listing}/unclaim', [ListingController::class, 'unclaim'])->name('listings.unclaim');
     Route::post('/listings/{listing}/complete', [ListingController::class, 'complete'])->name('listings.complete');
+});
+
+// Email verification routes (accessible to unverified users)
+Route::middleware('auth')->group(function () {
+    Route::get('/email/verify', [AuthController::class, 'showVerificationNotice'])->name('verification.notice');
+    Route::get('/email/verify/{id}/{hash}', [AuthController::class, 'verifyEmail'])->name('verification.verify');
+    Route::post('/email/verification-notification', [AuthController::class, 'resendVerificationEmail'])->name('verification.send');
 });
 
 Route::middleware(['auth', 'can:admin'])->prefix('admin')->name('admin.')->group(function () {

@@ -1,6 +1,6 @@
 @props(['listing'])
 
-<article class="relative border-2 border-ink bg-card flex flex-col">
+<article class="relative border-2 border-ink bg-card flex flex-col card-interactive">
     @if ($listing->status === 'requested')
         <div class="absolute top-3 -right-2 border-2 border-ink text-ink bg-marigold px-2 py-0.5 text-xs font-bold -rotate-12 font-display">
             REQUESTED

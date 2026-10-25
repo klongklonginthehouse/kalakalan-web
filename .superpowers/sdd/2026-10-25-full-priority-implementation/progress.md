@@ -1,0 +1,27 @@
+# SDD ledger — plan: docs/superpowers/plans/2026-10-25-full-priority-implementation.md
+
+BASE: e2c1b2dcad98815ee15f425f86df8785ebfa3975
+
+Task 1.1: pending
+Task 1.2: pending
+Task 1.3: pending
+Task 2.1: pending
+Task 2.2: pending
+Task 3.1: pending
+Task 3.2: pending
+Task 4.1: pending
+Task 4.2: pending
+Task 4.3: pending
+Task 5.1: pending
+Task 5.2: pending
+Task 5.3: pending
+Task 6.1: pending
+Task 6.2: pending
+Task 6.3: pending
+Task 6.4: pending
+Task 7.1: pending
+Task 7.2: pending
+Task 8.1: pending
+Task 8.2: pending
+Task 9.1: pending
+Task 9.2: pending
