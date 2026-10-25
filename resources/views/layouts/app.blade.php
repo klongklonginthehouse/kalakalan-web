@@ -120,7 +120,7 @@
 
     @if (session('status'))
         <div class="max-w-6xl mx-auto w-full px-6 mt-4">
-            <div role="status" class="px-4 py-3 border border-leaf bg-white text-sm font-medium text-ink shadow-sm flex items-center justify-between">
+            <div role="status" id="notice-notification" class="px-4 py-3 border border-leaf bg-white text-sm font-medium text-ink shadow-sm flex items-center justify-between transition-all duration-300 ease-out">
                 <span>{{ session('status') }}</span>
                 <span class="text-xs text-leaf font-bold uppercase tracking-wider">Notice</span>
             </div>
@@ -154,5 +154,21 @@
             </div>
         </div>
     </footer>
+
+    @if (session('status'))
+    <script>
+        setTimeout(() => {
+            const notification = document.getElementById('notice-notification');
+            if (notification) {
+                notification.style.transition = 'opacity 300ms ease-out, transform 300ms ease-out';
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateY(-4px)';
+                setTimeout(() => {
+                    notification.remove();
+                }, 300);
+            }
+        }, 5000);
+    </script>
+    @endif
 </body>
 </html>

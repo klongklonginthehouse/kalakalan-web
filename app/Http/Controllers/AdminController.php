@@ -22,12 +22,12 @@ class AdminController extends Controller
                 'claimed' => Listing::where('status', 'claimed')->count(),
                 'completed' => Listing::where('status', 'completed')->count(),
                 'diverted_kg' => Listing::divertedKg()->sum('quantity_value'),
-                'total_users' => User::count(),
-                'pending_verification' => User::where('is_verified', false)->count(),
+                'total_users' => User::where('role', '!=', 'admin')->count(),
+                'pending_verification' => User::where('is_verified', false)->where('role', '!=', 'admin')->count(),
             ],
             'categories' => config('kalakalan.categories'),
             'categoryCounts' => $categoryCounts,
-            'users' => User::withCount(['listings', 'claims'])->orderByDesc('created_at')->paginate(10, ['*'], 'users_page'),
+            'users' => User::where('role', '!=', 'admin')->withCount(['listings', 'claims'])->orderByDesc('created_at')->paginate(10, ['*'], 'users_page'),
             'listings' => Listing::with('user')->orderByDesc('created_at')->paginate(10, ['*'], 'listings_page'),
         ]);
     }
