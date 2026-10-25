@@ -1,0 +1,36 @@
+<?php
+
+use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\ListingController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', [ListingController::class, 'index'])->name('listings.index');
+Route::view('/how-it-works', 'how-it-works')->name('how-it-works');
+Route::view('/about', 'about')->name('about');
+
+Route::middleware('guest')->group(function () {
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AuthController::class, 'register']);
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login']);
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    Route::get('/listings/create', [ListingController::class, 'create'])->name('listings.create');
+    Route::post('/listings', [ListingController::class, 'store'])->name('listings.store');
+    Route::post('/listings/{listing}/claim', [ListingController::class, 'claim'])->name('listings.claim');
+    Route::post('/listings/{listing}/accept', [ListingController::class, 'acceptClaim'])->name('listings.accept');
+    Route::post('/listings/{listing}/decline', [ListingController::class, 'declineClaim'])->name('listings.decline');
+    Route::post('/listings/{listing}/unclaim', [ListingController::class, 'unclaim'])->name('listings.unclaim');
+    Route::post('/listings/{listing}/complete', [ListingController::class, 'complete'])->name('listings.complete');
+});
+
+Route::middleware(['auth', 'can:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::post('/users/{user}/verify', [AdminController::class, 'verifyUser'])->name('users.verify');
+    Route::post('/users/{user}/unverify', [AdminController::class, 'unverifyUser'])->name('users.unverify');
+    Route::delete('/listings/{listing}', [AdminController::class, 'destroyListing'])->name('listings.destroy');
+});
