@@ -2,8 +2,8 @@
 
 BASE: e2c1b2dcad98815ee15f425f86df8785ebfa3975
 
-Task 1.1: pending
-Task 1.2: pending
+Task 1.1: complete (commits e2c1b2d..20813a1, review clean)
+Task 1.2: complete (combined with 1.1)
 Task 1.3: pending
 Task 2.1: pending
 Task 2.2: pending
