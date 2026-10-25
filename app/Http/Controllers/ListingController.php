@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ClaimListingRequest;
+use App\Http\Requests\StoreListingRequest;
 use App\Models\Listing;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -47,19 +49,9 @@ class ListingController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StoreListingRequest $request)
     {
-        $data = $request->validate([
-            'title' => ['required', 'string', 'max:120'],
-            'category' => ['required', 'string', 'in:' . implode(',', array_keys(config('kalakalan.categories')))],
-            'quantity_value' => ['required', 'numeric', 'min:0.01'],
-            'quantity_unit' => ['required', 'string', 'in:' . implode(',', array_keys(config('kalakalan.units')))],
-            'condition' => ['required', 'string', 'in:' . implode(',', config('kalakalan.conditions'))],
-            'description' => ['nullable', 'string', 'max:1000'],
-            'location' => ['required', 'string', 'max:160'],
-            'contact' => ['required', 'string', 'max:160'],
-            'photo' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:4096'],
-        ]);
+        $data = $request->validated();
 
         if ($request->hasFile('photo')) {
             $data['photo_path'] = $request->file('photo')->store('listings', 'public');
@@ -71,11 +63,9 @@ class ListingController extends Controller
             ->with('status', 'Posted. Someone nearby just might need that.');
     }
 
-    public function claim(Request $request, Listing $listing)
+    public function claim(ClaimListingRequest $request, Listing $listing)
     {
-        $data = $request->validate([
-            'scheduled_pickup_at' => ['required', 'date', 'after:now'],
-        ]);
+        $data = $request->validated();
 
         $requested = DB::transaction(function () use ($listing, $request, $data) {
             $fresh = Listing::whereKey($listing->id)->lockForUpdate()->firstOrFail();
