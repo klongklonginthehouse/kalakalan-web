@@ -15,10 +15,10 @@ Task 4.3: complete (combined with 3.1)
 Task 5.1: complete (commits 340925a..b5aef8b, review clean)
 Task 5.2: complete (combined with 5.1)
 Task 5.3: complete (combined with 5.1)
-Task 6.1: pending
-Task 6.2: pending
-Task 6.3: pending
-Task 6.4: pending
+Task 6.1: complete (commits b5aef8b..1597a0e, review clean)
+Task 6.2: complete (combined with 6.1)
+Task 6.3: complete (combined with 6.1)
+Task 6.4: complete (combined with 6.1)
 Task 7.1: pending
 Task 7.2: pending
 Task 8.1: pending

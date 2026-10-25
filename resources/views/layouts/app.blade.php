@@ -45,6 +45,8 @@
         }
     </style>
     @vite('resources/css/app.css')
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#2E5B44">
 </head>
 <body x-data="{ notificationsOpen: false }"
      class="page-enter bg-kraft text-ink font-body min-h-screen flex flex-col antialiased selection:bg-marigold selection:text-ink"
