@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Laravel\Scout\Searchable;
 
 class Listing extends Model
 {
-    use HasFactory;
+    use HasFactory, Searchable;
 
     protected $fillable = [
         'title',
@@ -95,5 +96,28 @@ class Listing extends Model
     public function scopeDivertedKg($query)
     {
         return $query->where('status', 'completed')->where('quantity_unit', 'kg');
+    }
+
+    public function toSearchableArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'title' => $this->title,
+            'description' => $this->description,
+            'category' => $this->category,
+            'location' => $this->location,
+            'status' => $this->status,
+            'condition' => $this->condition,
+            'quantity_value' => $this->quantity_value,
+            'quantity_unit' => $this->quantity_unit,
+            'user_id' => $this->user_id,
+            'created_at' => $this->created_at?->timestamp,
+            'updated_at' => $this->updated_at?->timestamp,
+        ];
+    }
+
+    public function shouldBeSearchable(): bool
+    {
+        return in_array($this->status, ['available', 'claimed', 'completed']);
     }
 }
