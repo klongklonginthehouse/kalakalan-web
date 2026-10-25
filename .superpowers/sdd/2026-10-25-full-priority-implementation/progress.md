@@ -23,5 +23,5 @@ Task 7.1: complete (commits 1597a0e..ae29c96, review clean)
 Task 7.2: complete (commits ae29c96..4e4942f, review clean)
 Task 8.1: complete (commits 4e4942f..fe393f3, review clean)
 Task 8.2: complete (commits fe393f3..3f156c0, review clean)
-Task 9.1: pending
-Task 9.2: pending
+Task 9.1: complete (commits 3f156c0..954fc1a, review clean)
+Task 9.2: complete (commits 954fc1a..current, review clean)
