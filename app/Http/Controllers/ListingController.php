@@ -20,13 +20,24 @@ class ListingController extends Controller
         $category = $request->get('category', 'all');
         $search = $request->get('q');
 
-        $listings = Listing::with(['user', 'claimer'])
-            ->category($category)
-            ->status($status)
-            ->search($search)
-            ->latest()
-            ->paginate(9)
-            ->withQueryString();
+        if ($search) {
+            // Use Scout for search (supports typo tolerance with Meilisearch)
+            $listings = Listing::search($search)
+                ->with(['user', 'claimer'])
+                ->category($category)
+                ->status($status)
+                ->latest()
+                ->paginate(9)
+                ->withQueryString();
+        } else {
+            // No search term - use regular query
+            $listings = Listing::with(['user', 'claimer'])
+                ->category($category)
+                ->status($status)
+                ->latest()
+                ->paginate(9)
+                ->withQueryString();
+        }
 
         return view('listings.index', [
             'listings' => $listings,
