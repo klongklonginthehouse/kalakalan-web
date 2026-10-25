@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Listing;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Response;
 
 class AdminController extends Controller
 {
@@ -48,5 +49,110 @@ class AdminController extends Controller
     {
         $listing->delete();
         return back()->with('status', 'Listing removed.');
+    }
+
+    public function exportListings(Request $request)
+    {
+        $listings = Listing::with(['user', 'claimer'])->orderByDesc('created_at')->get();
+
+        $headers = [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => 'attachment; filename="listings-' . now()->format('Y-m-d') . '.csv"',
+        ];
+
+        $callback = function () use ($listings) {
+            $file = fopen('php://output', 'w');
+
+            // Header row
+            fputcsv($file, [
+                'ID',
+                'Title',
+                'Category',
+                'Quantity',
+                'Unit',
+                'Condition',
+                'Location',
+                'Status',
+                'Posted By',
+                'Posted By Email',
+                'Claimed By',
+                'Claimed By Email',
+                'Scheduled Pickup',
+                'Completed At',
+                'Created At',
+            ]);
+
+            foreach ($listings as $listing) {
+                fputcsv($file, [
+                    $listing->id,
+                    $listing->title,
+                    $listing->categoryLabel(),
+                    $listing->quantity_value,
+                    $listing->quantity_unit,
+                    $listing->condition,
+                    $listing->location,
+                    $listing->status,
+                    $listing->user->name,
+                    $listing->user->email,
+                    $listing->claimer?->name ?? '',
+                    $listing->claimer?->email ?? '',
+                    $listing->scheduled_pickup_at?->format('Y-m-d H:i') ?? '',
+                    $listing->completed_at?->format('Y-m-d H:i') ?? '',
+                    $listing->created_at->format('Y-m-d H:i'),
+                ]);
+            }
+
+            fclose($file);
+        };
+
+        return Response::stream($callback, 200, $headers);
+    }
+
+    public function exportUsers(Request $request)
+    {
+        $users = User::where('role', '!=', 'admin')
+            ->withCount(['listings', 'claims'])
+            ->orderByDesc('created_at')
+            ->get();
+
+        $headers = [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => 'attachment; filename="users-' . now()->format('Y-m-d') . '.csv"',
+        ];
+
+        $callback = function () use ($users) {
+            $file = fopen('php://output', 'w');
+
+            // Header row
+            fputcsv($file, [
+                'ID',
+                'Name',
+                'Email',
+                'Role',
+                'Location',
+                'Verified',
+                'Listings Count',
+                'Claims Count',
+                'Created At',
+            ]);
+
+            foreach ($users as $user) {
+                fputcsv($file, [
+                    $user->id,
+                    $user->name,
+                    $user->email,
+                    $user->roleLabel(),
+                    $user->location ?? '',
+                    $user->is_verified ? 'Yes' : 'No',
+                    $user->listings_count,
+                    $user->claims_count,
+                    $user->created_at->format('Y-m-d H:i'),
+                ]);
+            }
+
+            fclose($file);
+        };
+
+        return Response::stream($callback, 200, $headers);
     }
 }

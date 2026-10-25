@@ -6,12 +6,16 @@
 <section class="max-w-6xl mx-auto px-6 pt-12 pb-10">
     <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
         <div>
-            <h1 class="font-display font-extrabold uppercase text-3xl sm:text-4xl leading-none">Admin &amp; Analytics</h1>
+            <h1 class="font-display font-extrabold uppercase text-3xl sm:text-4xl leading-none">Admin & Analytics</h1>
             <p class="text-sm text-inksoft mt-2">Waste diversion reporting, user verification, and listing moderation.</p>
         </div>
         <div class="flex items-center gap-2 text-xs text-inksoft">
             <span class="bg-marigold border border-ink text-ink font-bold uppercase tracking-wider px-2.5 py-1">Admin view</span>
             <span>Signed in as {{ auth()->user()->name }}</span>
+        </div>
+        <div class="flex gap-2">
+            <a href="{{ route('admin.export.listings') }}" class="btn-interactive btn-primary px-4 py-2 text-sm font-semibold text-xs uppercase tracking-wider border border-ink">Export Listings (CSV)</a>
+            <a href="{{ route('admin.export.users') }}" class="btn-interactive px-4 py-2 text-sm font-semibold text-xs uppercase tracking-wider border border-ink bg-card text-ink hover:bg-white transition-colors">Export Users (CSV)</a>
         </div>
     </div>
 

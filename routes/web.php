@@ -61,6 +61,10 @@ Route::middleware(['auth', 'can:admin'])->prefix('admin')->name('admin.')->group
     Route::post('/users/{user}/verify', [AdminController::class, 'verifyUser'])->name('users.verify');
     Route::post('/users/{user}/unverify', [AdminController::class, 'unverifyUser'])->name('users.unverify');
     Route::delete('/listings/{listing}', [AdminController::class, 'destroyListing'])->name('listings.destroy');
+
+    // CSV Exports
+    Route::get('/export/listings', [AdminController::class, 'exportListings'])->name('export.listings');
+    Route::get('/export/users', [AdminController::class, 'exportUsers'])->name('export.users');
 });
 
 // Notification routes
