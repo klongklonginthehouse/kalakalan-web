@@ -3,6 +3,8 @@
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ListingController;
+use App\Http\Controllers\ListingEditController;
+use App\Http\Controllers\ListingDeleteController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [ListingController::class, 'index'])->name('listings.index');
@@ -26,6 +28,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/listings/{listing}/decline', [ListingController::class, 'declineClaim'])->name('listings.decline');
     Route::post('/listings/{listing}/unclaim', [ListingController::class, 'unclaim'])->name('listings.unclaim');
     Route::post('/listings/{listing}/complete', [ListingController::class, 'complete'])->name('listings.complete');
+
+    // Owner edit/delete
+    Route::get('/listings/{listing}/edit', ListingEditController::class)->name('listings.edit');
+    Route::put('/listings/{listing}', [ListingEditController::class, 'update'])->name('listings.update');
+    Route::delete('/listings/{listing}', ListingDeleteController::class)->name('listings.destroy');
 });
 
 // Email verification routes (accessible to unverified users)
