@@ -7,13 +7,11 @@ Task 1.2: complete (combined with 1.1)
 Task 1.3: complete (commits 20813a1..1e9a0fa, review clean)
 Task 2.1: complete (commits 1e9a0fa..77ffb09, review clean)
 Task 2.2: complete (combined with 2.1)
-Task 3.1: pending
-Task 3.2: pending
-Task 3.1: pending
-Task 3.2: pending
+Task 3.1: complete (commits 77ffb09..f5cc257, review clean)
+Task 3.2: complete (combined with 3.1)
 Task 4.1: pending
 Task 4.2: pending
-Task 4.3: pending
+Task 4.3: complete (combined with 3.1)
 Task 5.1: pending
 Task 5.2: pending
 Task 5.3: pending

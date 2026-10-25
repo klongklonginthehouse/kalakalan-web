@@ -5,6 +5,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\ListingEditController;
 use App\Http\Controllers\ListingDeleteController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [ListingController::class, 'index'])->name('listings.index');
@@ -33,6 +34,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/listings/{listing}/edit', ListingEditController::class)->name('listings.edit');
     Route::put('/listings/{listing}', [ListingEditController::class, 'update'])->name('listings.update');
     Route::delete('/listings/{listing}', ListingDeleteController::class)->name('listings.destroy');
+
+    // Profile
+    Route::get('/profile', ProfileController::class)->name('profile');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 });
 
 // Email verification routes (accessible to unverified users)
