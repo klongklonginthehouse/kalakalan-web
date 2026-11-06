@@ -52,13 +52,13 @@
      class="page-enter bg-kraft text-ink font-body min-h-screen flex flex-col antialiased selection:bg-marigold selection:text-ink"
      @click.outside="notificationsOpen = false">
 
-    <header class="border-b border-ink px-6 py-4 flex flex-wrap items-center justify-between gap-y-3 bg-kraft sticky top-0 z-30">
+    <header class="border-b border-ink px-4 lg:px-6 py-4 flex flex-wrap items-center justify-between gap-y-3 bg-kraft sticky top-0 z-30">
         <a href="{{ route('listings.index') }}" class="flex flex-col group brand-logo">
             <span class="font-display font-extrabold text-2xl tracking-wide uppercase text-ink leading-none">KALAKALAN</span>
             <span class="text-[9px] font-bold tracking-[0.22em] text-inksoft uppercase mt-1">TRADE WHAT YOU DON'T NEED</span>
         </a>
 
-        <nav class="order-3 w-full flex md:order-none md:w-auto items-center gap-6 md:gap-7 text-xs sm:text-sm font-medium overflow-x-auto">
+        <nav class="order-3 w-full flex lg:order-none lg:w-auto items-center gap-6 md:gap-7 text-xs sm:text-sm font-medium overflow-x-auto">
             <a href="{{ route('listings.index') }}" 
                @if (request()->routeIs('listings.index')) aria-current="page" @endif
                class="nav-link {{ request()->routeIs('listings.index') ? 'border-b-2 border-leaf pb-0.5 text-ink font-semibold' : 'text-ink/80 hover:text-ink pb-0.5 border-b-2 border-transparent' }}">
@@ -85,7 +85,7 @@
             @endauth
         </nav>
 
-        <div class="flex items-center gap-4 text-sm">
+        <div class="flex items-center gap-2 sm:gap-3 lg:gap-4 text-sm">
             @auth
                 @can('admin')
                     <div class="flex items-center gap-3">
@@ -96,10 +96,10 @@
                         </form>
                     </div>
                 @else
-                    <span class="hidden sm:inline text-ink font-medium">
+                    <a href="{{ route('profile') }}" class="whitespace-nowrap text-ink font-medium hover:underline">
                         {{ auth()->user()->name }}
                         <span class="text-xs text-inksoft">({{ auth()->user()->roleLabel() }}{{ auth()->user()->is_verified ? ' ✓' : '' }})</span>
-                    </span>
+                    </a>
                     <a href="{{ route('listings.create') }}" class="btn-interactive btn-primary px-4 py-2 bg-leaf text-white font-semibold text-xs uppercase tracking-wider border border-ink">
                         Post something
                     </a>

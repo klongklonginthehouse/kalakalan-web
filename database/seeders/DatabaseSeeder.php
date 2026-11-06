@@ -18,8 +18,11 @@ class DatabaseSeeder extends Seeder
 
         $nena = User::firstOrCreate(
             ['email' => 'nena@example.com'],
-            ['name' => 'Ate Nena', 'password' => Hash::make('password'), 'role' => 'resident', 'location' => 'Purok 4', 'is_verified' => true]
+            ['name' => 'Ate Nena', 'password' => Hash::make('password'), 'role' => 'resident', 'location' => 'Purok 4', 'is_verified' => true, 'email_verified_at' => now()]
         );
+        if (! $nena->hasVerifiedEmail()) {
+            $nena->markEmailAsVerified();
+        }
 
         $junkshop = User::firstOrCreate(
             ['email' => 'junkshop@example.com'],

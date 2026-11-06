@@ -159,6 +159,18 @@ class AuthTest extends TestCase
             ->assertOk();
     }
 
+    public function test_demo_resident_can_access_protected_routes(): void
+    {
+        $this->seed();
+        $nena = User::where('email', 'nena@example.com')->firstOrFail();
+
+        $this->assertTrue($nena->hasVerifiedEmail());
+
+        $this->actingAs($nena)
+            ->get(route('listings.create'))
+            ->assertOk();
+    }
+
     public function test_verification_notice_page_loads(): void
     {
         $user = User::factory()->unverified()->create();

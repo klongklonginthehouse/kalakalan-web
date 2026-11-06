@@ -68,8 +68,8 @@ This version implements the four modules from the project proposal:
 6. **Run it**: `php artisan serve` → `http://localhost:8000`
 
 ### Demo logins (from the seeder, password is `password` for all)
-- `admin@example.com` — Admin, can see `/admin`
-- `nena@example.com` — Resident, verified
+- `jave@gmail.com` — Admin, can see `/admin`
+- `nena@example.com` — Resident, email verified and approved
 - `junkshop@example.com` — Junk Shop, **not yet verified** (so you can try the verify button)
 - `school@example.com` — School/NGO, verified
 

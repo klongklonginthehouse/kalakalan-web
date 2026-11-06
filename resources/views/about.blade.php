@@ -18,14 +18,16 @@
     </div>
 
     <div class="border border-ink bg-card p-5 card-interactive">
-        <div class="aspect-[4/3] border border-ink bg-[#D9C9A8] flex items-center justify-center p-6 text-center">
-            <p class="font-display font-bold text-xl sm:text-2xl leading-snug max-w-[16ch]">
+        <div class="relative aspect-[4/3] overflow-hidden border border-ink flex items-center justify-center p-6 text-center">
+            <img src="{{ asset('images/school-project-donation.jpg') }}" alt="A student receiving school supplies during a community distribution" class="absolute inset-0 w-full h-full object-cover">
+            <div class="absolute inset-0 bg-black/50"></div>
+            <p class="relative z-10 font-display font-bold text-white text-xl sm:text-2xl leading-snug max-w-[16ch] drop-shadow-lg">
                 Today's delivery boxes.<br>Tomorrow's school project.
             </p>
         </div>
         <div class="mt-4 flex items-center justify-between text-xs text-inksoft">
             <span class="font-bold uppercase tracking-wider text-ink">One item, many lives</span>
-            <span>Posted by a neighbor</span>
+            <span>Posted By Admin</span>
         </div>
     </div>
 </section>
