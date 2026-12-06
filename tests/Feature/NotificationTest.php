@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Listing;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
@@ -113,6 +112,8 @@ class NotificationTest extends TestCase
             'status' => 'claimed',
             'claimed_by' => $claimer->id,
             'claimed_at' => now(),
+            // The poster can only log a pickup the claimer has confirmed.
+            'claimer_confirmed_pickup_at' => now(),
         ]);
 
         $this->actingAs($poster)
@@ -122,5 +123,58 @@ class NotificationTest extends TestCase
         Notification::assertSentTo($claimer, \App\Notifications\ListingCompleted::class, function ($notification) use ($listing) {
             return $notification->listing->id === $listing->id;
         });
+    }
+
+    private function notificationFor(User $user): \Illuminate\Notifications\DatabaseNotification
+    {
+        return $user->notifications()->create([
+            'id' => (string) \Illuminate\Support\Str::uuid(),
+            'type' => 'App\\Notifications\\ClaimRequested',
+            'data' => ['type' => 'claim_requested', 'listing_title' => 'Test Item'],
+            'read_at' => null,
+        ]);
+    }
+
+    public function test_user_can_mark_all_their_own_notifications_read(): void
+    {
+        $user = User::factory()->create();
+        $other = User::factory()->create();
+
+        $this->notificationFor($user);
+        $this->notificationFor($user);
+        $otherNotification = $this->notificationFor($other);
+
+        $this->actingAs($user)
+            ->post(route('notifications.mark-all-read'))
+            ->assertRedirect();
+
+        $this->assertSame(0, $user->fresh()->unreadNotifications()->count());
+        $this->assertNull($otherNotification->fresh()->read_at);
+    }
+
+    public function test_user_cannot_mark_another_users_notification_read(): void
+    {
+        $owner = User::factory()->create();
+        $other = User::factory()->create();
+
+        $notification = $this->notificationFor($owner);
+
+        $this->actingAs($other)
+            ->post(route('notifications.mark-read', $notification->id))
+            ->assertNotFound();
+
+        $this->assertNull($notification->fresh()->read_at);
+    }
+
+    public function test_user_can_mark_their_own_notification_read(): void
+    {
+        $owner = User::factory()->create();
+        $notification = $this->notificationFor($owner);
+
+        $this->actingAs($owner)
+            ->post(route('notifications.mark-read', $notification->id))
+            ->assertRedirect();
+
+        $this->assertNotNull($notification->fresh()->read_at);
     }
 }

@@ -11,7 +11,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Trust TLS-terminating proxies in local tunnel and production
+        // environments so Laravel generates HTTPS asset and route URLs.
+        $middleware->trustProxies(at: '*');
+
+        $middleware->alias([
+            'verified-or-admin' => \App\Http\Middleware\EnsureVerifiedUnlessAdmin::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

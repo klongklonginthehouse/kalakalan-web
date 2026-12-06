@@ -88,17 +88,37 @@
                 <div class="text-sm">
                     <p class="font-semibold">You claimed this.</p>
                     <p class="text-inksoft">Contact: {{ $listing->contact }}</p>
-                    <form method="POST" action="{{ route('listings.unclaim', $listing) }}" class="mt-1">
-                        @csrf
-                        <button class="text-xs underline underline-offset-2 text-inksoft hover:text-ink">Release this claim</button>
-                    </form>
+                    <div class="mt-2">
+                        @if ($listing->claimer_confirmed_pickup_at)
+                            <p class="text-xs text-leaf font-semibold mb-1">✓ Pickup confirmed — tell the poster to log it.</p>
+                        @else
+                            <form method="POST" action="{{ route('listings.confirm-pickup', $listing) }}" class="mb-2">
+                                @csrf
+                                <button class="w-full py-2 text-sm font-semibold bg-leaf text-white">I picked this up</button>
+                            </form>
+                            <p class="text-xs text-inksoft mb-1">Pick it up, then confirm here so the poster can log the diversion.</p>
+                        @endif
+                        <form method="POST" action="{{ route('listings.unclaim', $listing) }}">
+                            @csrf
+                            <button class="text-xs underline underline-offset-2 text-inksoft hover:text-ink">Release this claim</button>
+                        </form>
+                    </div>
                 </div>
             @elseif ($listing->status === 'claimed' && $listing->user_id === auth()->id())
                 <div class="text-sm">
-                    <p class="text-inksoft mb-2">Claimed by {{ $listing->claimer->name ?? 'someone' }}. Confirm once it's picked up:</p>
-                    <form method="POST" action="{{ route('listings.complete', $listing) }}">
+                    <p class="text-inksoft mb-2">Claimed by {{ $listing->claimer->name ?? 'someone' }}.</p>
+                    @if ($listing->claimer_confirmed_pickup_at)
+                        <form method="POST" action="{{ route('listings.complete', $listing) }}" class="mb-2">
+                            @csrf
+                            <button class="w-full py-2 text-sm font-semibold bg-leaf text-white">Mark as picked up</button>
+                        </form>
+                        <p class="text-xs text-inksoft mb-1">The claimer has confirmed. Log the handover to count the diversion.</p>
+                    @else
+                        <p class="text-xs text-inksoft mb-2">Waiting on the claimer to confirm pickup.</p>
+                    @endif
+                    <form method="POST" action="{{ route('listings.release', $listing) }}">
                         @csrf
-                        <button class="w-full py-2 text-sm font-semibold bg-leaf text-white">Mark as picked up</button>
+                        <button class="text-xs underline underline-offset-2 text-inksoft hover:text-rust">Release back to the board</button>
                     </form>
                 </div>
             @elseif ($listing->status === 'completed')

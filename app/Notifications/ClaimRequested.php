@@ -24,9 +24,9 @@ class ClaimRequested extends Notification implements ShouldQueue
     public function toMail($notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('New request for "' . $this->listing->title . '"')
-            ->greeting('Hi ' . $notifiable->name . ',')
-            ->line('Someone is interested in your listing: **' . $this->listing->title . '**.')
+            ->subject('New request for "'.$this->listing->title.'"')
+            ->greeting('Hi '.$notifiable->name.',')
+            ->line('Someone is interested in your listing: **'.$this->listing->title.'**.')
             ->line('They\'ve proposed a pickup time and are waiting for your response.')
             ->action('View Request', route('listings.index'))
             ->line('Your contact details stay hidden until you accept.');

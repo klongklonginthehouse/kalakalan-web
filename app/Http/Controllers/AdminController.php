@@ -6,6 +6,7 @@ use App\Models\Listing;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Response;
+use Illuminate\Support\Facades\Storage;
 
 class AdminController extends Controller
 {
@@ -35,32 +36,43 @@ class AdminController extends Controller
 
     public function verifyUser(Request $request, User $user)
     {
-        $user->update(['is_verified' => true]);
-        return back()->with('status', $user->name . ' is now verified.');
+        // Keep the admin flag and Laravel's email_verified_at in lockstep so the
+        // `verified` middleware and the dashboard badge agree on one source of truth.
+        $user->forceFill(['is_verified' => true]);
+        $user->markEmailAsVerified();
+
+        return back()->with('status', $user->name.' is now verified.');
     }
 
     public function unverifyUser(Request $request, User $user)
     {
-        $user->update(['is_verified' => false]);
-        return back()->with('status', $user->name . '\'s verification was removed.');
+        $user->forceFill([
+            'is_verified' => false,
+            'email_verified_at' => null,
+        ])->save();
+
+        return back()->with('status', $user->name.'\'s verification was removed.');
     }
 
     public function destroyListing(Request $request, Listing $listing)
     {
+        if ($listing->photo_path) {
+            Storage::disk('public')->delete($listing->photo_path);
+        }
+
         $listing->delete();
+
         return back()->with('status', 'Listing removed.');
     }
 
     public function exportListings(Request $request)
     {
-        $listings = Listing::with(['user', 'claimer'])->orderByDesc('created_at')->get();
-
         $headers = [
             'Content-Type' => 'text/csv',
-            'Content-Disposition' => 'attachment; filename="listings-' . now()->format('Y-m-d') . '.csv"',
+            'Content-Disposition' => 'attachment; filename="listings-'.now()->format('Y-m-d').'.csv"',
         ];
 
-        $callback = function () use ($listings) {
+        $callback = function () {
             $file = fopen('php://output', 'w');
 
             // Header row
@@ -82,7 +94,7 @@ class AdminController extends Controller
                 'Created At',
             ]);
 
-            foreach ($listings as $listing) {
+            foreach (Listing::with(['user', 'claimer'])->orderByDesc('created_at')->lazy() as $listing) {
                 fputcsv($file, [
                     $listing->id,
                     $listing->title,
@@ -110,17 +122,12 @@ class AdminController extends Controller
 
     public function exportUsers(Request $request)
     {
-        $users = User::where('role', '!=', 'admin')
-            ->withCount(['listings', 'claims'])
-            ->orderByDesc('created_at')
-            ->get();
-
         $headers = [
             'Content-Type' => 'text/csv',
-            'Content-Disposition' => 'attachment; filename="users-' . now()->format('Y-m-d') . '.csv"',
+            'Content-Disposition' => 'attachment; filename="users-'.now()->format('Y-m-d').'.csv"',
         ];
 
-        $callback = function () use ($users) {
+        $callback = function () {
             $file = fopen('php://output', 'w');
 
             // Header row
@@ -136,7 +143,7 @@ class AdminController extends Controller
                 'Created At',
             ]);
 
-            foreach ($users as $user) {
+            foreach (User::where('role', '!=', 'admin')->withCount(['listings', 'claims'])->orderByDesc('created_at')->lazy() as $user) {
                 fputcsv($file, [
                     $user->id,
                     $user->name,

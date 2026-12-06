@@ -11,7 +11,7 @@
         </div>
         <div class="flex items-center gap-2 text-xs text-inksoft">
             <span class="bg-marigold border border-ink text-ink font-bold uppercase tracking-wider px-2.5 py-1">Admin view</span>
-            <span>Signed in as {{ auth()->user()->name }}</span>
+            <span>Signed in as {{ auth()->user()->roleLabel() }}</span>
         </div>
         <div class="flex gap-2">
             <a href="{{ route('admin.export.listings') }}" class="btn-interactive btn-primary px-4 py-2 text-sm font-semibold text-xs uppercase tracking-wider border border-ink">Export Listings (CSV)</a>

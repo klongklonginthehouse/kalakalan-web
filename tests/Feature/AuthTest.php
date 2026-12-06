@@ -28,7 +28,7 @@ class AuthTest extends TestCase
             'role' => 'resident',
             'location' => 'Test Location',
         ])->assertRedirect(route('listings.index'))
-         ->assertSessionHas('status');
+            ->assertSessionHas('status');
 
         $this->assertDatabaseHas('users', ['email' => 'test@test.com']);
     }
@@ -87,6 +87,18 @@ class AuthTest extends TestCase
     public function test_login_page_loads(): void
     {
         $this->get(route('login'))->assertOk();
+    }
+
+    public function test_login_page_offers_forgot_password_and_password_toggle(): void
+    {
+        $response = $this->get(route('login'));
+
+        $response->assertOk();
+        $response->assertSee(route('password.request'), false);
+        $response->assertSee('login-password-toggle', false);
+        $response->assertSee('login-password-eye-hidden', false);
+        $response->assertSee('login-password-eye-visible', false);
+        $response->assertSee('wirePasswordToggle', false);
     }
 
     public function test_user_can_login(): void

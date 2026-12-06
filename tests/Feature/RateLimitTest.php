@@ -40,7 +40,7 @@ class RateLimitTest extends TestCase
             'role' => 'resident',
             'location' => 'Test Location',
         ])->assertStatus(429)
-         ->assertHeader('Retry-After');
+            ->assertHeader('Retry-After');
     }
 
     public function test_claim_rate_limited_after_5_attempts(): void

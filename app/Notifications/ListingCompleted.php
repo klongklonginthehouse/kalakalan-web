@@ -24,12 +24,12 @@ class ListingCompleted extends Notification implements ShouldQueue
     public function toMail($notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('"'. $this->listing->title . '" marked as picked up')
-            ->greeting('Hi ' . $notifiable->name . ',')
-            ->line('Your listing **' . $this->listing->title . '** has been marked as picked up.')
+            ->subject('"'.$this->listing->title.'" marked as picked up')
+            ->greeting('Hi '.$notifiable->name.',')
+            ->line('Your listing **'.$this->listing->title.'** has been marked as picked up.')
             ->line('Thanks for keeping it out of the landfill! 🌱')
             ->action('View Listings', route('listings.index'))
-            ->line('Total diverted: ' . $this->listing->quantityLabel());
+            ->line('Total diverted: '.$this->listing->quantityLabel());
     }
 
     public function toArray($notifiable): array

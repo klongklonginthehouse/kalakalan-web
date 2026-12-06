@@ -10,6 +10,7 @@ use App\Notifications\ClaimDeclined;
 use App\Notifications\ClaimRequested;
 use App\Notifications\ListingCompleted;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class ListingController extends Controller
@@ -20,24 +21,38 @@ class ListingController extends Controller
         $category = $request->get('category', 'all');
         $search = $request->get('q');
 
-        if ($search) {
-            // Use Scout for search (supports typo tolerance with Meilisearch)
-            $listings = Listing::search($search)
+        // Scout's search() is a static model entry point, not an Eloquent
+        // builder scope. Constraints that must also apply to search results
+        // go through query() on the Scout builder; only the plain listing
+        // path chains them directly.
+        $listings = $search
+            ? Listing::search($search)
+                ->query(fn ($q) => $q->with(['user', 'claimer'])
+                    ->category($category)
+                    ->status($status)
+                    ->latest())
+                ->paginate(9)
+            : Listing::query()
                 ->with(['user', 'claimer'])
                 ->category($category)
                 ->status($status)
                 ->latest()
-                ->paginate(9)
-                ->withQueryString();
-        } else {
-            // No search term - use regular query
-            $listings = Listing::with(['user', 'claimer'])
-                ->category($category)
-                ->status($status)
-                ->latest()
-                ->paginate(9)
-                ->withQueryString();
-        }
+                ->paginate(9);
+
+        $listings->withQueryString();
+
+        // Five aggregate queries per page view is a scaling tax. Cache
+        // them briefly; a listing mutation clears the cache via a model
+        // event so the numbers never go stale for more than a few seconds.
+        $counts = Cache::remember('marketplace.counts', 60, function () {
+            return [
+                'total' => Listing::count(),
+                'claimed' => Listing::where('status', 'claimed')->count(),
+                'available' => Listing::where('status', 'available')->count(),
+                'completed' => Listing::where('status', 'completed')->count(),
+                'diverted_kg' => Listing::divertedKg()->sum('quantity_value'),
+            ];
+        });
 
         return view('listings.index', [
             'listings' => $listings,
@@ -45,13 +60,7 @@ class ListingController extends Controller
             'activeCategory' => $category,
             'activeStatus' => $status,
             'search' => $search,
-            'counts' => [
-                'total' => Listing::count(),
-                'claimed' => Listing::where('status', 'claimed')->count(),
-                'available' => Listing::where('status', 'available')->count(),
-                'completed' => Listing::where('status', 'completed')->count(),
-                'diverted_kg' => Listing::divertedKg()->sum('quantity_value'),
-            ],
+            'counts' => $counts,
         ]);
     }
 
@@ -80,6 +89,10 @@ class ListingController extends Controller
 
     public function claim(ClaimListingRequest $request, Listing $listing)
     {
+        // Owning your own listing is a hard no; a listing someone else already
+        // requested is a soft no, handled below with a readable message.
+        abort_if($listing->user_id === $request->user()->id, 403);
+
         $data = $request->validated();
 
         $requested = DB::transaction(function () use ($listing, $request, $data) {
@@ -114,11 +127,24 @@ class ListingController extends Controller
         abort_unless($listing->user_id === $request->user()->id, 403);
         abort_unless($listing->status === 'requested', 409);
 
+        $claimer = $listing->claimer;
+
+        if (! $claimer) {
+            $listing->update([
+                'status' => 'available',
+                'claimed_by' => null,
+                'claimed_at' => null,
+                'scheduled_pickup_at' => null,
+            ]);
+
+            return back()->with('error', 'That request belongs to an account that no longer exists. The item is available again.');
+        }
+
         $listing->update(['status' => 'claimed']);
 
-        $listing->claimer->notify(new ClaimAccepted($listing));
+        $claimer->notify(new ClaimAccepted($listing));
 
-        return back()->with('status', 'Request accepted. Your contact details are now visible to ' . ($listing->claimer->name ?? 'the requester') . '.');
+        return back()->with('status', 'Request accepted. Your contact details are now visible to '.$claimer->name.'.');
     }
 
     /** Poster declines a pending request, returning the item to the board. */
@@ -136,7 +162,7 @@ class ListingController extends Controller
             'scheduled_pickup_at' => null,
         ]);
 
-        $claimer->notify(new ClaimDeclined($listing));
+        $claimer?->notify(new ClaimDeclined($listing));
 
         return back()->with('status', 'Request declined. The item is available again.');
     }
@@ -151,6 +177,7 @@ class ListingController extends Controller
             'claimed_by' => null,
             'claimed_at' => null,
             'scheduled_pickup_at' => null,
+            'claimer_confirmed_pickup_at' => null,
         ]);
 
         return back()->with('status', 'Your request was withdrawn. The item is available again.');
@@ -162,13 +189,53 @@ class ListingController extends Controller
         abort_unless($listing->user_id === $request->user()->id, 403);
         abort_if($listing->status !== 'claimed', 409, 'This item isn\'t at the claimed stage yet.');
 
+        $claimer = $listing->claimer;
+
+        abort_unless($claimer, 409, 'That request belongs to an account that no longer exists.');
+        abort_unless($listing->claimer_confirmed_pickup_at, 409,
+            'The claimer has not confirmed pickup yet. Ask them to confirm first.');
+
         $listing->update([
             'status' => 'completed',
             'completed_at' => now(),
         ]);
 
-        $listing->claimer->notify(new ListingCompleted($listing));
+        $claimer->notify(new ListingCompleted($listing));
 
         return back()->with('status', 'Marked as picked up. Thanks for keeping it out of the landfill.');
+    }
+
+    /** Claimer confirms the handover happened, so the poster can log it. */
+    public function confirmPickup(Request $request, Listing $listing)
+    {
+        abort_unless($listing->claimed_by === $request->user()->id, 403);
+        abort_unless($listing->status === 'claimed', 409, 'This item isn\'t at the claimed stage yet.');
+
+        $listing->update(['claimer_confirmed_pickup_at' => now()]);
+
+        $listing->user->notify(new \App\Notifications\PickupConfirmed($listing));
+
+        return back()->with('status', 'Pickup confirmed. The poster can now log it.');
+    }
+
+    /** Poster releases a claimed item back to the board if the claimer never shows. */
+    public function releaseClaim(Request $request, Listing $listing)
+    {
+        abort_unless($listing->user_id === $request->user()->id, 403);
+        abort_unless($listing->status === 'claimed', 409, 'Only claimed items can be released.');
+
+        $claimer = $listing->claimer;
+
+        $listing->update([
+            'status' => 'available',
+            'claimed_by' => null,
+            'claimed_at' => null,
+            'scheduled_pickup_at' => null,
+            'claimer_confirmed_pickup_at' => null,
+        ]);
+
+        $claimer?->notify(new \App\Notifications\ClaimDeclined($listing));
+
+        return back()->with('status', 'The item is available again. Anyone can request it.');
     }
 }

@@ -1,87 +1,112 @@
-# Kalakalan — Laravel version
+## Title
+**Kalakalan** is a Laravel-based web application for a neighbor to neighbor marketplace where people can post materials they no longer need and others can claim them before they become waste. It's designed to promote community reuse and reduce landfill waste by connecting neighbors who have usable materials with those who need them.
 
-This is the application-specific code for Kalakalan (routes, models, controllers, migrations,
-views, config). Drop it into a fresh Laravel install — it isn't a full skeleton itself (no
-`vendor/`), since that has to come from Composer on your machine.
+## Members
+Name: **Jave Gajelloma**
+Name: **Jefferson Bugaling**
 
-This version implements the four modules from the project proposal:
+### Backend 
+The main application is built with Laravel 12, following modern PHP development practices.
 
-| Module | What's here |
-|---|---|
-| **Auth & Profiles** | Register/login/logout, `role` (Resident / Junk Shop / School-NGO / Admin), `location`, and an `is_verified` flag an admin can toggle. |
-| **Marketplace / Material Catalog** | Post creation, category tags, structured **weight tags** (`quantity_value` + `quantity_unit`: kg/pcs/sack/box), an optional **photo upload**, and a search bar over title + description. |
-| **Transactions / Claim & Logistics** | Claim a listing with a proposed **pickup date/time**, release a claim, and the poster confirms handover ("Mark as picked up"), which moves the listing to `completed`. |
-| **Dashboard / Admin & Analytics** | `/admin` route (admin role only): total kg diverted, listings by category, user list with verify/unverify, listing moderation (remove). |
+### Frontend 
+Built with modern JavaScript and Alpine.js for interactive UI components, using Tailwind CSS for styling.
 
-## Setup
+## Key Features
 
-1. **Create a fresh Laravel app** (PHP 8.2+, Composer):
-   ```bash
-   composer create-project laravel/laravel kalakalan
-   cd kalakalan
-   ```
+### 1. Material Marketplace
+- **Categories**: Paper, Plastic, Metal, Glass, Textiles, Furniture, Electronics, Books, Other
+- **Conditions**: Like new, Good, Fair/worn, For parts/scrap
+- **Units**: kg, pcs, sack(s), box(es)
+- **Search & Filter**: Browse by category, status, and keywords
 
-2. **Copy these files in**, overwriting where they already exist:
-   ```
-   app/Models/User.php                              → overwrite
-   app/Models/Listing.php
-   app/Providers/AppServiceProvider.php              → overwrite (adds the `admin` Gate)
-   app/Http/Controllers/ListingController.php
-   app/Http/Controllers/AdminController.php
-   app/Http/Controllers/Auth/AuthController.php
-   routes/web.php                                    → overwrite
-   config/kalakalan.php
-   database/migrations/2024_01_01_000000_create_listings_table.php
-   database/migrations/2024_01_01_000001_add_role_and_verification_to_users_table.php
-   database/migrations/2024_01_01_000002_add_photo_to_listings_table.php
-   database/seeders/DatabaseSeeder.php                → overwrite
-   resources/views/layouts/app.blade.php
-   resources/views/listings/index.blade.php
-   resources/views/listings/create.blade.php
-   resources/views/auth/login.blade.php
-   resources/views/auth/register.blade.php
-   resources/views/components/listing-card.blade.php
-   resources/views/admin/dashboard.blade.php
-   ```
+### 2. User Roles & Permissions
+- **Resident**: Can post, claim, and manage own listings
+- **Junk Shop**: Can claim listings and mark as completed (diversion tracking)
+- **School/NGO**: Can claim materials for educational/community use
+- **Admin**: Full access to moderate listings and users, export data
 
-3. **Database** — SQLite is easiest to start:
-   ```bash
-   touch database/database.sqlite
-   ```
-   In `.env`: `DB_CONNECTION=sqlite` (remove/comment the other `DB_*` lines).
+### 3. Material Flow Process
+1. **Post** - List materials (photo, description, location, contact)
+2. **Request** - Others propose pickup times
+3. **Confirm** - Poster accepts request (contact details revealed)
+4. **Coordinate** - Arrange pickup in public locations
+5. **Complete** - Poster confirms pickup (tracks diversion metrics)
 
-4. **Migrate and seed**:
-   ```bash
-   php artisan migrate
-   php artisan db:seed
-   ```
-   > If you'd already run `migrate` on an earlier copy of this project before this update, run
-   > `php artisan migrate:fresh --seed` instead — the `listings` table's columns changed shape
-   > (quantity is now a number + unit instead of free text, and there's a new `completed` status).
+### 4. Waste Diversion Tracking
+- Tracks completed kg-denominated listings for environmental impact reporting
+- Admin dashboard shows total diverted materials
+- CSV exports available for reporting
 
-5. **Link storage** (needed for uploaded photos to be viewable in the browser):
-   ```bash
-   php artisan storage:link
-   ```
-   This creates a `public/storage` symlink pointing at `storage/app/public`, where uploaded photos are saved. Without this step, photo uploads will save fine but the images won't display.
 
-6. **Run it**: `php artisan serve` → `http://localhost:8000`
 
-### Demo logins (from the seeder, password is `password` for all)
-- `jave@gmail.com` — Admin, can see `/admin`
-- `nena@example.com` — Resident, email verified and approved
-- `junkshop@example.com` — Junk Shop, **not yet verified** (so you can try the verify button)
-- `school@example.com` — School/NGO, verified
+## Technical Implementation
 
-## How the exchange lifecycle maps to the code
+### Database Schema
+The system uses a comprehensive database with the following key tables:
 
-1. **Post Item** — `ListingController@store`, status starts `available`.
-2. **Discover** — `ListingController@index`, filtered by category/status and now searchable by keyword.
-3. **Reserve & Claim** — `ListingController@claim`: sets status to `claimed`, records `claimed_by` and a `scheduled_pickup_at` the claimant proposes on the card.
-4. **Complete** — `ListingController@complete`: the *poster* confirms pickup happened, setting status to `completed` and `completed_at`. Only `completed` + `kg`-denominated listings count toward the "diverted" total shown on the homepage and admin dashboard — `pcs`/`sack`/`box` items aren't summed into a weight figure.
+#### `listings` table:
+- Core material information (title, category, condition, quantity)
+- Status tracking (available, requested, claimed, completed)
+- Foreign keys to `users` for poster andclaimer
+- Timestamps for claims and completions
 
-## Still not in here (reasonable next steps)
+#### `users` table:
+- Standard Laravel authentication fields
+- Role-based access (resident, junk_shop, school_ngo, admin)
+- Verification status for email and admin approval
 
-- **Smart Matching by proximity** — right now discovery is just category/status/keyword filters, not a distance-based match. Real proximity matching needs actual coordinates (geocode the `location` field, or add lat/lng inputs) plus a distance query — happy to add if you want map-based discovery.
-- Real account verification workflow (currently it's just an admin-toggled flag — no ID upload or automated check).
-- Tailwind is still loaded via CDN for zero-setup viewing; swap to a compiled build (Vite) before production.
+### Authentication & Security
+- **Email Verification** required for non-admin users
+- **Rate Limiting** on login, register, and claim endpoints
+- **Middleware**: `EnsureVerifiedUnlessAdmin` for verification enforcement
+
+### Search & Discovery
+- **Laravel Scout** integration with SQLite-backed keyword search
+- Custom search scope in `Listing` model for title, description, category, location
+- Category-based filtering with custom labels and accent colors
+
+### Notifications
+- **Laravel Notifications** system with email and database channels
+- Queued notifications for async delivery
+- Unread notification counting in UI
+- Batch marking as read functionality
+
+### Progressive Web App (PWA)
+- Service worker for offline functionality
+- Manifest file for home screen installation
+- Update notifications for version changes
+
+## Analytics & Reporting
+- **Admin dashboard** with live statistics
+- Category breakdown visualizations
+- Export functionality (CSV) for listings and users
+- Diversion metrics (kg of materials kept out of landfill)
+
+## Security Features
+- **Input validation** with Laravel's request validation
+- **Authorization policies** for all CRUD operations
+- **Rate limiting** on authentication endpoints
+- **Email verification** for account security
+- **Session management** with CSRF protection
+- **File upload validation** (size, type, storage path)
+
+## Mobile & Responsive Design
+- **Mobile-first** approach with responsive breakpoints
+- **Touch-friendly** UI elements
+- **Offline support** via Service Worker
+- **Adaptive layout** for different screen sizes
+- **Form validation** with native mobile input types
+
+## Community Features
+- **Poster contact details** revealed only after a request is accepted
+- **Public meeting spots** recommended for pickups
+- **Safety guidelines** for in-person exchanges
+- **Verification badges** for trusted users
+
+## Performance Optimization
+- **Validated image uploads** (JPEG, PNG, WebP; 4 MB limit)
+- **CSS/JS bundling** with Vite
+- **Database indexing** for performance
+- **Query optimization** with eager loading
+- **Caching** for frequently accessed data
+

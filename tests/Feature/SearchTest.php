@@ -136,9 +136,14 @@ class SearchTest extends TestCase
 
         // But only available should be searchable
         // Note: with database driver, this is handled by shouldBeSearchable()
-        // The test documents the expected behavior
         $this->assertTrue($available->shouldBeSearchable());
         $this->assertFalse($requested->shouldBeSearchable());
+
+        // The search query itself must exclude the requested row; relying on
+        // shouldBeSearchable() alone only covers indexing, not the query path.
+        $results = Listing::search('Item')->get();
+        $this->assertCount(1, $results);
+        $this->assertSame('Available Item', $results->first()->title);
     }
 
     public function test_search_results_include_relevant_fields(): void
@@ -166,5 +171,61 @@ class SearchTest extends TestCase
         $this->assertArrayHasKey('status', $searchableArray);
         $this->assertArrayHasKey('quantity_value', $searchableArray);
         $this->assertArrayHasKey('quantity_unit', $searchableArray);
+    }
+
+    public function test_index_page_handles_search_with_category_and_status_filters(): void
+    {
+        $user = User::factory()->create();
+
+        $user->listings()->create([
+            'title' => 'Wooden Table',
+            'category' => 'furniture',
+            'quantity_value' => 1,
+            'quantity_unit' => 'pcs',
+            'condition' => 'Good',
+            'location' => 'Manila',
+            'contact' => '0917-000-0001',
+            'status' => 'available',
+        ]);
+
+        $user->listings()->create([
+            'title' => 'Plastic Bottles',
+            'category' => 'plastic',
+            'quantity_value' => 10,
+            'quantity_unit' => 'kg',
+            'condition' => 'Good',
+            'location' => 'Manila',
+            'contact' => '0917-000-0002',
+            'status' => 'available',
+        ]);
+
+        $this->get(route('listings.index', [
+            'q' => 'wooden',
+            'category' => 'furniture',
+            'status' => 'available',
+        ]))
+            ->assertOk()
+            ->assertSee('Wooden Table')
+            ->assertDontSee('Plastic Bottles');
+    }
+
+    public function test_index_page_survives_a_search_with_no_matches(): void
+    {
+        $user = User::factory()->create();
+        User::factory()->create();
+
+        $user->listings()->create([
+            'title' => 'Wooden Table',
+            'category' => 'furniture',
+            'quantity_value' => 1,
+            'quantity_unit' => 'pcs',
+            'condition' => 'Good',
+            'location' => 'Manila',
+            'contact' => '0917-000-0001',
+            'status' => 'available',
+        ]);
+
+        $this->get(route('listings.index', ['q' => 'nothing-matches-this', 'status' => 'all']))
+            ->assertOk();
     }
 }

@@ -6,10 +6,12 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Convert the enum to a plain string so that " " status="requested"
+     * (pending poster approval) can be introduced.
+     */
     public function up(): void
     {
-        // The enum check constraint cannot be altered in place on SQLite; rebuilding
-        // the column as a plain string lets "requested" (pending poster approval) in.
         Schema::table('listings', function (Blueprint $table) {
             $table->string('status')->default('available')->change();
         });

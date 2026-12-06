@@ -8,6 +8,30 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-body: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+
+    --color-kraft: #EFE8D8;
+    --color-card: #FAF6EE;
+    --color-ink: #1A1A1A;
+    --color-inksoft: #665C4F;
+    --color-line: #D2C7B7;
+    --color-leaf: #2E5B44;
+    --color-marigold: #DE9A2E;
+    --color-rust: #C04A26;
+}
+
+@layer base {
+    body {
+        background-color: var(--color-kraft);
+        color: var(--color-ink);
+        font-family: var(--font-body);
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-leaf);
+        outline-offset: 2px;
+    }
 }
 
 /* ========================================
@@ -38,9 +62,11 @@
                 transform var(--duration-base) var(--ease-out);
 }
 
-.page-enter::starting-style {
-    opacity: 0;
-    transform: translateY(16px);
+@starting-style {
+    .page-enter {
+        opacity: 0;
+        transform: translateY(16px);
+    }
 }
 
 /* Staggered form field entrance */
@@ -115,9 +141,11 @@
                 transform var(--duration-base) var(--ease-out);
 }
 
-.notification-enter::starting-style {
-    opacity: 0;
-    transform: translateY(-16px);
+@starting-style {
+    .notification-enter {
+        opacity: 0;
+        transform: translateY(-16px);
+    }
 }
 
 .notification-exit {
@@ -246,15 +274,13 @@
         opacity: 1;
         transform: none;
     }
-    
-    .page-enter::starting-style {
-        opacity: 1;
-        transform: none;
-    }
-    
-    .notification-enter::starting-style {
-        opacity: 1;
-        transform: none;
+
+    @starting-style {
+        .page-enter,
+        .notification-enter {
+            opacity: 1;
+            transform: none;
+        }
     }
 }
 

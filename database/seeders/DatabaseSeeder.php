@@ -6,19 +6,27 @@ use App\Models\Listing;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // No hard-coded credentials: set SEED_PASSWORD to reuse a known one,
+        // otherwise a fresh random password is generated and printed once.
+        $password = env('SEED_PASSWORD') ?: Str::password(20);
+        $hashed = Hash::make($password);
+
+        $this->command?->warn("Seeded demo accounts share this password: {$password}");
+
         $admin = User::firstOrCreate(
-            ['email' => 'jave@gmail.com'],
-            ['name' => 'Barangay Admin', 'password' => Hash::make('password'), 'role' => 'admin', 'location' => 'Barangay Hall', 'is_verified' => true]
+            ['email' => env('SEED_ADMIN_EMAIL', 'jave@gmail.com')],
+            ['name' => 'Barangay Admin', 'password' => $hashed, 'role' => 'admin', 'location' => 'Barangay Hall', 'is_verified' => true, 'email_verified_at' => now()]
         );
 
         $nena = User::firstOrCreate(
             ['email' => 'nena@example.com'],
-            ['name' => 'Ate Nena', 'password' => Hash::make('password'), 'role' => 'resident', 'location' => 'Purok 4', 'is_verified' => true, 'email_verified_at' => now()]
+            ['name' => 'Ate Nena', 'password' => $hashed, 'role' => 'resident', 'location' => 'Purok 4', 'is_verified' => true, 'email_verified_at' => now()]
         );
         if (! $nena->hasVerifiedEmail()) {
             $nena->markEmailAsVerified();
@@ -26,12 +34,12 @@ class DatabaseSeeder extends Seeder
 
         $junkshop = User::firstOrCreate(
             ['email' => 'junkshop@example.com'],
-            ['name' => "Mang Ramon's Junk Shop", 'password' => Hash::make('password'), 'role' => 'junk_shop', 'location' => 'Poblacion', 'is_verified' => false]
+            ['name' => "Mang Ramon's Junk Shop", 'password' => $hashed, 'role' => 'junk_shop', 'location' => 'Poblacion', 'is_verified' => true, 'email_verified_at' => now()]
         );
 
         $school = User::firstOrCreate(
             ['email' => 'school@example.com'],
-            ['name' => 'San Isidro Elementary School', 'password' => Hash::make('password'), 'role' => 'school_ngo', 'location' => 'Poblacion', 'is_verified' => true]
+            ['name' => 'San Isidro Elementary School', 'password' => $hashed, 'role' => 'school_ngo', 'location' => 'Poblacion', 'is_verified' => true, 'email_verified_at' => now()]
         );
 
         $listings = [

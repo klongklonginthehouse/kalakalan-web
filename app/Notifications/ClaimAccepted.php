@@ -24,11 +24,11 @@ class ClaimAccepted extends Notification implements ShouldQueue
     public function toMail($notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Your request for "' . $this->listing->title . '" was accepted')
-            ->greeting('Hi ' . $notifiable->name . ',')
-            ->line('Great news! The poster accepted your request for **' . $this->listing->title . '**.')
+            ->subject('Your request for "'.$this->listing->title.'" was accepted')
+            ->greeting('Hi '.$notifiable->name.',')
+            ->line('Great news! The poster accepted your request for **'.$this->listing->title.'**.')
             ->line('You can now coordinate the pickup. The poster\'s contact details:')
-            ->line('**' . ($this->listing->contact ?? 'Not provided') . '**')
+            ->line('**'.($this->listing->contact ?? 'Not provided').'**')
             ->action('View Listing', route('listings.index'))
             ->line('Please meet in a public, well-lit place during daytime.');
     }

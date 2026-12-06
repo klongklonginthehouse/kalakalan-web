@@ -31,7 +31,7 @@ class AuthController extends Controller
 
         Auth::login($user);
 
-        return redirect()->route('listings.index')->with('status', 'Welcome to Kalakalan, ' . $user->name . '.');
+        return redirect()->route('listings.index')->with('status', 'Welcome to Kalakalan, '.$user->name.'.');
     }
 
     public function showLogin()
@@ -45,6 +45,7 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
+
             return redirect()->intended(route('listings.index'));
         }
 
@@ -65,23 +66,25 @@ class AuthController extends Controller
     // Email verification methods
     public function showVerificationNotice(Request $request)
     {
-        return $request->user()->hasVerifiedEmail()
+        return ($request->user()->isAdmin() || $request->user()->hasVerifiedEmail())
             ? redirect()->route('listings.index')
             : view('auth.verify-email');
     }
 
     public function verifyEmail(Request $request, $id, $hash)
     {
-        $user = User::findOrFail($id);
+        $user = $request->user();
 
-        if (! hash_equals((string) $hash, sha256($user->getEmailForVerification()))) {
-            throw new \Illuminate\Auth\Access\AuthorizationException;
-        }
+        // The signed URL already proves integrity; these two checks bind the
+        // signature to the authenticated account so a link cannot verify another user.
+        abort_unless((string) $user->getKey() === (string) $id, 403);
+        abort_unless(hash_equals(sha1($user->getEmailForVerification()), (string) $hash), 403);
 
         if ($user->hasVerifiedEmail()) {
             return redirect()->route('listings.index')->with('status', 'Email already verified.');
         }
 
+        $user->forceFill(['is_verified' => true]);
         $user->markEmailAsVerified();
 
         return redirect()->route('listings.index')->with('status', 'Email verified successfully.');
@@ -89,7 +92,7 @@ class AuthController extends Controller
 
     public function resendVerificationEmail(Request $request)
     {
-        if ($request->user()->hasVerifiedEmail()) {
+        if ($request->user()->isAdmin() || $request->user()->hasVerifiedEmail()) {
             return redirect()->route('listings.index');
         }
 

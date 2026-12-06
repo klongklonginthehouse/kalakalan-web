@@ -24,9 +24,9 @@ class ClaimDeclined extends Notification implements ShouldQueue
     public function toMail($notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Your request for "' . $this->listing->title . '" was declined')
-            ->greeting('Hi ' . $notifiable->name . ',')
-            ->line('The poster declined your request for **' . $this->listing->title . '**.')
+            ->subject('Your request for "'.$this->listing->title.'" was declined')
+            ->greeting('Hi '.$notifiable->name.',')
+            ->line('The poster declined your request for **'.$this->listing->title.'**.')
             ->line('The item is available again for others to claim.')
             ->action('Browse Other Items', route('listings.index'))
             ->line('There\'s usually more nearby — keep looking!');

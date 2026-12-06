@@ -15,10 +15,10 @@ class UpdateListingRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:120'],
-            'category' => ['required', 'string', 'in:' . implode(',', array_keys(config('kalakalan.categories')))],
+            'category' => ['required', 'string', 'in:'.implode(',', array_keys(config('kalakalan.categories')))],
             'quantity_value' => ['required', 'numeric', 'min:0.01'],
-            'quantity_unit' => ['required', 'string', 'in:' . implode(',', array_keys(config('kalakalan.units')))],
-            'condition' => ['required', 'string', 'in:' . implode(',', config('kalakalan.conditions'))],
+            'quantity_unit' => ['required', 'string', 'in:'.implode(',', array_keys(config('kalakalan.units')))],
+            'condition' => ['required', 'string', 'in:'.implode(',', config('kalakalan.conditions'))],
             'description' => ['nullable', 'string', 'max:1000'],
             'location' => ['required', 'string', 'max:160'],
             'contact' => ['required', 'string', 'max:160'],

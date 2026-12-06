@@ -1,136 +1,92 @@
 /**
  * Kalakalan Service Worker
- * Provides offline support with stale-while-revalidate for assets
- * and network-first for API calls.
+ *
+ * Caches static assets only. HTML responses are never written to Cache Storage:
+ * every page is rendered per-user (name, notifications, claim state), so caching
+ * them would leak one account's markup to the next account on the same device.
+ * Navigations fall back to a static offline notice when the network is down.
  */
 
-const CACHE_NAME = 'kalakalan-v1';
-const STATIC_CACHE_NAME = 'kalakalan-static-v1';
-const API_CACHE_NAME = 'kalakalan-api-v1';
+const STATIC_CACHE = 'kalakalan-static-v2';
+const OFFLINE_URL = '/offline.html';
 
-// Files to cache on install (app shell)
-const STATIC_ASSETS = [
-  '/',
+const PRECACHE = [
+  '/offline.html',
   '/manifest.json',
   '/icons/icon-192.svg',
   '/icons/icon-512.svg',
 ];
 
-// Install event - cache static assets
+const STATIC_PATTERN = /\.(js|css|png|jpg|jpeg|gif|svg|webp|ico|woff2?|ttf)$/;
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(STATIC_CACHE_NAME)
-      .then((cache) => {
-        console.log('[SW] Caching static assets');
-        return cache.addAll(STATIC_ASSETS);
-      })
+    caches.open(STATIC_CACHE)
+      .then((cache) => cache.addAll(PRECACHE))
       .then(() => self.skipWaiting())
   );
 });
 
-// Activate event - clean up old caches
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((cacheNames) => {
-        return Promise.all(
-          cacheNames
-            .filter((name) => name !== CACHE_NAME && name !== STATIC_CACHE_NAME && name !== API_CACHE_NAME)
-            .map((name) => caches.delete(name))
-        );
-      })
+      .then((names) => Promise.all(
+        names
+          .filter((name) => name !== STATIC_CACHE)
+          .map((name) => caches.delete(name))
+      ))
       .then(() => self.clients.claim())
   );
 });
 
-// Fetch event - implement caching strategies
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // Skip non-GET requests
-  if (request.method !== 'GET') {
+  if (request.method !== 'GET' || url.origin !== location.origin) {
     return;
   }
 
-  // Skip cross-origin requests
-  if (url.origin !== location.origin) {
+  if (request.mode === 'navigate') {
+    event.respondWith(networkFirstNavigation(request));
     return;
   }
 
-  // API routes - network first, fallback to cache
-  if (url.pathname.startsWith('/api/') || url.pathname.includes('/admin/')) {
-    event.respondWith(networkFirstStrategy(request, API_CACHE_NAME));
-    return;
+  if (STATIC_PATTERN.test(url.pathname) || url.pathname === '/manifest.json') {
+    event.respondWith(staleWhileRevalidate(request));
   }
-
-  // Static assets - stale while revalidate
-  if (
-    url.pathname.match(/\.(js|css|png|jpg|jpeg|svg|woff2?)$/) ||
-    url.pathname === '/manifest.json'
-  ) {
-    event.respondWith(staleWhileRevalidate(request, STATIC_CACHE_NAME));
-    return;
-  }
-
-  // HTML pages - network first, fallback to cache
-  if (request.headers.get('accept')?.includes('text/html')) {
-    event.respondWith(networkFirstStrategy(request, CACHE_NAME));
-    return;
-  }
-
-  // Default - network first
-  event.respondWith(networkFirstStrategy(request, CACHE_NAME));
 });
 
-// Network-first strategy: try network, fallback to cache
-async function networkFirstStrategy(request, cacheName) {
+async function networkFirstNavigation(request) {
   try {
-    const networkResponse = await fetch(request);
-
-    // Cache successful responses
-    if (networkResponse.ok) {
-      const cache = await caches.open(cacheName);
-      cache.put(request, networkResponse.clone());
-    }
-
-    return networkResponse;
+    return await fetch(request);
   } catch (error) {
-    // Network failed, try cache
-    const cachedResponse = await caches.match(request);
-    if (cachedResponse) {
-      return cachedResponse;
-    }
+    const offline = await caches.match(OFFLINE_URL);
 
-    // Return offline page for navigation requests
-    if (request.mode === 'navigate') {
-      return caches.match('/') || new Response('Offline', { status: 503 });
-    }
-
-    throw error;
+    return offline || new Response('Offline', {
+      status: 503,
+      headers: { 'Content-Type': 'text/plain' },
+    });
   }
 }
 
-// Stale-while-revalidate: return cached version immediately, update in background
-async function staleWhileRevalidate(request, cacheName) {
-  const cachedResponse = await caches.match(request);
+async function staleWhileRevalidate(request) {
+  const cache = await caches.open(STATIC_CACHE);
+  const cached = await cache.match(request);
 
-  // Fetch fresh version in background
-  const fetchPromise = fetch(request).then(async (networkResponse) => {
-    if (networkResponse.ok) {
-      const cache = await caches.open(cacheName);
-      cache.put(request, networkResponse.clone());
-    }
-    return networkResponse;
-  }).catch(() => {
-    // Ignore network errors for background update
-  });
+  const network = fetch(request)
+    .then((response) => {
+      if (response.ok) {
+        cache.put(request, response.clone());
+      }
 
-  // Return cached version immediately if available, otherwise wait for network
-  return cachedResponse || fetchPromise;
+      return response;
+    })
+    .catch(() => cached);
+
+  return cached || network;
 }
 
-// Handle messages from clients
 self.addEventListener('message', (event) => {
   if (event.data === 'skipWaiting') {
     self.skipWaiting();

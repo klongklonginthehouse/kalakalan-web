@@ -69,8 +69,22 @@
             @csrf
             <div>
                 <label for="current_password" class="text-xs font-semibold uppercase tracking-wide text-inksoft block mb-1.5">Current Password</label>
-                <input type="password" name="current_password" id="current_password"
-                       class="input-animated w-full border-2 border-ink bg-white px-3 py-2 text-base sm:text-sm" required autocomplete="current-password">
+                <div class="relative">
+                    <input type="password" name="current_password" id="current_password"
+                           class="input-animated w-full border-2 border-ink bg-white px-3 py-2 pr-11 text-base sm:text-sm" required autocomplete="current-password">
+                    <button type="button" id="profile-current-toggle"
+                            class="absolute inset-y-0 right-0 flex items-center px-3 text-inksoft hover:text-ink"
+                            aria-label="Show password" aria-pressed="false">
+                        <svg id="profile-current-eye-hidden" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M13.875 10.875a3 3 0 11-4.243-4.243m7.5 7.5a3 3 0 00-4.243-4.243m-6 6a9 9 0 010-12m3 3a3 3 0 000 6z"/>
+                        </svg>
+                        <svg id="profile-current-eye-visible" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                    </button>
+                </div>
                 @error('current_password')
                     <p class="text-xs text-rust mt-1">{{ $message }}</p>
                 @enderror
@@ -78,9 +92,23 @@
 
             <div>
                 <label for="password" class="text-xs font-semibold uppercase tracking-wide text-inksoft block mb-1.5">New Password</label>
-                <input type="password" name="password" id="password"
-                       class="input-animated w-full border-2 border-ink bg-white px-3 py-2 text-base sm:text-sm" required autocomplete="new-password"
-                       @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
+                <div class="relative">
+                    <input type="password" name="password" id="password"
+                           class="input-animated w-full border-2 border-ink bg-white px-3 py-2 pr-11 text-base sm:text-sm" required autocomplete="new-password"
+                           @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
+                    <button type="button" id="profile-new-toggle"
+                            class="absolute inset-y-0 right-0 flex items-center px-3 text-inksoft hover:text-ink"
+                            aria-label="Show password" aria-pressed="false">
+                        <svg id="profile-new-eye-hidden" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M13.875 10.875a3 3 0 11-4.243-4.243m7.5 7.5a3 3 0 00-4.243-4.243m-6 6a9 9 0 010-12m3 3a3 3 0 000 6z"/>
+                        </svg>
+                        <svg id="profile-new-eye-visible" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                    </button>
+                </div>
                 @error('password')
                     <p id="password-error" class="text-xs text-rust mt-1">{{ $message }}</p>
                 @enderror
@@ -88,8 +116,22 @@
 
             <div>
                 <label for="password_confirmation" class="text-xs font-semibold uppercase tracking-wide text-inksoft block mb-1.5">Confirm New Password</label>
-                <input type="password" name="password_confirmation" id="password_confirmation"
-                       class="input-animated w-full border-2 border-ink bg-white px-3 py-2 text-base sm:text-sm" required autocomplete="new-password">
+                <div class="relative">
+                    <input type="password" name="password_confirmation" id="password_confirmation"
+                           class="input-animated w-full border-2 border-ink bg-white px-3 py-2 pr-11 text-base sm:text-sm" required autocomplete="new-password">
+                    <button type="button" id="profile-confirm-toggle"
+                            class="absolute inset-y-0 right-0 flex items-center px-3 text-inksoft hover:text-ink"
+                            aria-label="Show password" aria-pressed="false">
+                        <svg id="profile-confirm-eye-hidden" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M13.875 10.875a3 3 0 11-4.243-4.243m7.5 7.5a3 3 0 00-4.243-4.243m-6 6a9 9 0 010-12m3 3a3 3 0 000 6z"/>
+                        </svg>
+                        <svg id="profile-confirm-eye-visible" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                    </button>
+                </div>
             </div>
 
             <button type="submit" class="btn-interactive btn-primary w-full py-2.5 font-semibold text-sm bg-ink text-white">Update password</button>
@@ -99,6 +141,10 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+    window.wirePasswordToggle('profile-current-toggle', 'current_password', 'profile-current-eye-hidden', 'profile-current-eye-visible');
+    window.wirePasswordToggle('profile-new-toggle', 'password', 'profile-new-eye-hidden', 'profile-new-eye-visible');
+    window.wirePasswordToggle('profile-confirm-toggle', 'password_confirmation', 'profile-confirm-eye-hidden', 'profile-confirm-eye-visible');
+
     ['profile-form', 'password-form'].forEach(id => {
         const form = document.getElementById(id);
         if (form) {

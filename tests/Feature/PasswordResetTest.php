@@ -52,7 +52,7 @@ class PasswordResetTest extends TestCase
             'password' => 'newpassword123',
             'password_confirmation' => 'newpassword123',
         ])->assertRedirect(route('login'))
-         ->assertSessionHas('status');
+            ->assertSessionHas('status');
 
         $this->assertTrue(\Illuminate\Support\Facades\Hash::check('newpassword123', $user->fresh()->password));
     }

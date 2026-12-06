@@ -18,7 +18,7 @@ class RegisterRequest extends FormRequest
             'name' => ['required', 'string', 'max:80'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'confirmed', Password::defaults()],
-            'role' => ['required', 'string', 'in:' . implode(',', array_keys(config('kalakalan.roles')))],
+            'role' => ['required', 'string', 'in:'.implode(',', array_keys(config('kalakalan.roles')))],
             'location' => ['required', 'string', 'max:160'],
         ];
     }

@@ -7,43 +7,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        kraft: '#EFE8D8',
-                        card: '#FAF6EE',
-                        ink: '#1A1A1A',
-                        inksoft: '#665C4F',
-                        line: '#D2C7B7',
-                        leaf: '#2E5B44',
-                        marigold: '#DE9A2E',
-                        rust: '#C04A26',
-                    },
-                    fontFamily: {
-                        display: ['"Space Grotesk"', 'sans-serif'],
-                        body: ['"IBM Plex Sans"', 'sans-serif'],
-                    },
-                },
-            },
-        }
-    </script>
-    <style>
-        body {
-            background-color: #EFE8D8;
-            color: #1A1A1A;
-            font-family: 'IBM Plex Sans', sans-serif;
-        }
-        .font-display {
-            font-family: 'Space Grotesk', sans-serif;
-        }
-        :focus-visible {
-            outline: 2px solid #2E5B44;
-            outline-offset: 2px;
-        }
-    </style>
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="icon" href="/icons/icon-192.svg" type="image/svg+xml">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#2E5B44">
