@@ -125,6 +125,30 @@ class NotificationTest extends TestCase
         });
     }
 
+    public function test_accepted_notification_renders_accepted_copy_in_the_bell(): void
+    {
+        $user = User::factory()->create();
+
+        $user->notifications()->create([
+            'id' => (string) \Illuminate\Support\Str::uuid(),
+            'type' => \App\Notifications\ClaimAccepted::class,
+            'data' => [
+                'type' => 'claim_accepted',
+                'listing_id' => 1,
+                'listing_title' => 'Wooden dining table',
+                'poster_contact' => '0917-000-0001',
+            ],
+            'read_at' => null,
+        ]);
+
+        $response = $this->actingAs($user)->get(route('listings.index'));
+
+        $response->assertOk();
+        $response->assertSee('Your request for');
+        $response->assertSee('was accepted');
+        $response->assertDontSee('Someone requested');
+    }
+
     private function notificationFor(User $user): \Illuminate\Notifications\DatabaseNotification
     {
         return $user->notifications()->create([
