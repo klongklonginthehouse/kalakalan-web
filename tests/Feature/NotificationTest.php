@@ -149,6 +149,28 @@ class NotificationTest extends TestCase
         $response->assertDontSee('Someone requested');
     }
 
+    public function test_pickup_confirmed_notification_renders_friendly_copy(): void
+    {
+        $user = User::factory()->create();
+
+        $user->notifications()->create([
+            'id' => (string) \Illuminate\Support\Str::uuid(),
+            'type' => \App\Notifications\PickupConfirmed::class,
+            'data' => [
+                'type' => 'pickup_confirmed',
+                'listing_id' => 1,
+                'listing_title' => 'Wooden dining table',
+            ],
+            'read_at' => null,
+        ]);
+
+        $response = $this->actingAs($user)->get(route('listings.index'));
+
+        $response->assertOk();
+        $response->assertSee('Pickup confirmed for');
+        $response->assertDontSee('App\\Notifications\\PickupConfirmed');
+    }
+
     private function notificationFor(User $user): \Illuminate\Notifications\DatabaseNotification
     {
         return $user->notifications()->create([

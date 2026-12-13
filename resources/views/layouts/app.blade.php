@@ -129,6 +129,8 @@
                                                     <svg class="w-5 h-5 text-rust shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
                                                 @elseif (($data['type'] ?? '') === 'listing_completed')
                                                     <svg class="w-5 h-5 text-leaf shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                                @elseif (($data['type'] ?? '') === 'pickup_confirmed')
+                                                    <svg class="w-5 h-5 text-leaf shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
                                                 @else
                                                     <svg class="w-5 h-5 text-ink shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 16a3 3 0 100-6 3 3 0 000 6z"/></svg>
                                                 @endif
@@ -142,6 +144,8 @@
                                                             Your request for <strong>{{ $data['listing_title'] ?? 'an item' }}</strong> was declined
                                                         @elseif (($data['type'] ?? '') === 'listing_completed')
                                                             <strong>{{ $data['listing_title'] ?? 'Your listing' }}</strong> was picked up
+                                                        @elseif (($data['type'] ?? '') === 'pickup_confirmed')
+                                                            Pickup confirmed for <strong>{{ $data['listing_title'] ?? 'your item' }}</strong> — log it now
                                                         @else
                                                             {{ $notification->type }}
                                                         @endif
