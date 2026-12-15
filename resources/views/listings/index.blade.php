@@ -7,8 +7,8 @@
         Someone's leftover cardboard is someone else's raw material.
     </h1>
     <p class="mt-3 text-base leading-relaxed text-inksoft max-w-[56ch]">
-        List materials you'd otherwise throw out cardboard, bottles, an old chair, textbooks,
-        and let neighbors, junk shops, schools, or community groups claim them before they hit the bin.
+        List the cardboard, bottles, old chair, or textbooks you'd otherwise throw out, then let
+        neighbors, junk shops, schools, or community groups claim them, or buy them, before they hit the bin.
     </p>
     <div class="mt-6 flex flex-wrap gap-6 items-center">
         <a href="{{ auth()->check() ? route('listings.create') : route('login') }}"
@@ -28,6 +28,7 @@
     <form method="GET" action="{{ route('listings.index') }}" class="max-w-md form-stagger" role="search">
         <input type="hidden" name="category" value="{{ $activeCategory }}">
         <input type="hidden" name="status" value="{{ $activeStatus }}">
+        <input type="hidden" name="type" value="{{ $activeType }}">
         <label for="listing-search" class="sr-only">Search listings</label>
         <div class="flex">
             <input type="search" name="q" id="listing-search" value="{{ $search }}" placeholder="Search listings…"
@@ -39,13 +40,13 @@
 
 <section class="px-5 py-3 border-y-2 border-line bg-kraft">
     <div class="flex flex-wrap gap-2 pb-1">
-        <a href="{{ route('listings.index', array_filter(['status' => $activeStatus, 'category' => 'all', 'q' => $search])) }}"
+        <a href="{{ route('listings.index', array_filter(['status' => $activeStatus, 'category' => 'all', 'type' => $activeType, 'q' => $search])) }}"
            @if ($activeCategory === 'all') aria-current="true" @endif
            class="btn-interactive whitespace-nowrap px-3 py-2 text-sm border-2 border-ink shrink-0 {{ $activeCategory === 'all' ? 'bg-ink text-kraft' : '' }}">
             All materials
         </a>
         @foreach ($categories as $key => $cat)
-            <a href="{{ route('listings.index', array_filter(['status' => $activeStatus, 'category' => $key, 'q' => $search])) }}"
+            <a href="{{ route('listings.index', array_filter(['status' => $activeStatus, 'category' => $key, 'type' => $activeType, 'q' => $search])) }}"
                @if ($activeCategory === $key) aria-current="true" @endif
                class="btn-interactive whitespace-nowrap px-3 py-2 text-sm border-2 border-ink shrink-0 flex items-center gap-1.5 {{ $activeCategory === $key ? 'bg-ink text-kraft' : '' }}">
                 <span class="w-2 h-2 rounded-full" style="background: {{ $cat['accent'] }}"></span>
@@ -54,10 +55,21 @@
         @endforeach
     </div>
 
+    <div class="flex flex-wrap gap-1 text-sm mt-2">
+        <span class="self-center pr-1 text-xs font-semibold uppercase tracking-wide text-inksoft">Offer</span>
+        @foreach (['all' => 'Everything', 'donation' => 'Donations', 'sale' => 'For sale'] as $key => $label)
+            <a href="{{ route('listings.index', array_filter(['type' => $key, 'status' => $activeStatus, 'category' => $activeCategory, 'q' => $search])) }}"
+               @if ($activeType === $key) aria-current="true" @endif
+               class="btn-interactive px-3 py-1.5 border-2 border-ink {{ $activeType === $key ? 'bg-leaf text-white' : '' }}">
+                {{ $label }}
+            </a>
+        @endforeach
+    </div>
+
     <div class="flex items-center justify-between mt-2">
         <div class="flex flex-wrap gap-1 text-sm">
             @foreach (['available' => 'Available', 'requested' => 'Requests', 'claimed' => 'Claimed', 'completed' => 'Picked up', 'all' => 'All'] as $key => $label)
-                <a href="{{ route('listings.index', array_filter(['status' => $key, 'category' => $activeCategory, 'q' => $search])) }}"
+                <a href="{{ route('listings.index', array_filter(['status' => $key, 'category' => $activeCategory, 'type' => $activeType, 'q' => $search])) }}"
                    @if ($activeStatus === $key) aria-current="true" @endif
                    class="btn-interactive px-3 py-1.5 border-2 border-ink {{ $activeStatus === $key ? 'bg-ink text-kraft' : '' }}">
                     {{ $label }}

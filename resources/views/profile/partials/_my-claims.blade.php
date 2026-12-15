@@ -17,6 +17,9 @@
                         <h3 class="font-display font-bold text-base">{{ $claim->title }}</h3>
                         <p class="text-sm text-inksoft mt-0.5">{{ $claim->quantityLabel() }} · {{ $claim->condition }}</p>
                         <p class="text-xs text-inksoft mt-1">Posted by {{ $claim->user->name }}</p>
+                        @if ($claim->isForSale())
+                            <p class="text-xs font-semibold text-rust mt-1">For sale &middot; {{ $claim->priceLabel() }}</p>
+                        @endif
                     </div>
                     <span class="shrink-0 mt-0.5 border border-ink px-2 py-1 text-[10px] font-bold uppercase tracking-wider
                         @if ($claim->status === 'available') bg-leaf text-white

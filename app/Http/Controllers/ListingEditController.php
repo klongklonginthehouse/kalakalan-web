@@ -19,6 +19,7 @@ class ListingEditController extends Controller
             'categories' => config('kalakalan.categories'),
             'conditions' => config('kalakalan.conditions'),
             'units' => config('kalakalan.units'),
+            'types' => config('kalakalan.listing_types'),
         ]);
     }
 
@@ -29,6 +30,14 @@ class ListingEditController extends Controller
         abort_if($listing->status !== 'available', 409, 'Cannot edit listing that is not available.');
 
         $data = $request->validated();
+
+        // Keep the current type when a client omits it, and strip the price
+        // when the owner switches the listing back to a donation.
+        $data['listing_type'] ??= $listing->listing_type ?: 'donation';
+
+        if ($data['listing_type'] === 'donation') {
+            $data['price'] = null;
+        }
 
         if ($request->hasFile('photo')) {
             if ($listing->photo_path) {

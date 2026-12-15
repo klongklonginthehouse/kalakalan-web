@@ -13,6 +13,8 @@ class ListingFactory extends Factory
     {
         return [
             'title' => $this->faker->sentence(3),
+            'listing_type' => 'donation',
+            'price' => null,
             'category' => $this->faker->randomElement(array_keys(config('kalakalan.categories'))),
             'quantity_value' => $this->faker->randomFloat(2, 0.1, 100),
             'quantity_unit' => $this->faker->randomElement(array_keys(config('kalakalan.units'))),

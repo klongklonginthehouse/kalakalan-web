@@ -46,6 +46,8 @@ class DatabaseSeeder extends Seeder
             [
                 'user_id' => $nena->id,
                 'title' => 'Flattened cardboard boxes',
+                'listing_type' => 'sale',
+                'price' => 120,
                 'category' => 'paper',
                 'quantity_value' => 15,
                 'quantity_unit' => 'kg',
@@ -58,6 +60,8 @@ class DatabaseSeeder extends Seeder
             [
                 'user_id' => $nena->id,
                 'title' => 'Wooden dining table, seats 4',
+                'listing_type' => 'donation',
+                'price' => null,
                 'category' => 'furniture',
                 'quantity_value' => 1,
                 'quantity_unit' => 'pcs',
@@ -73,6 +77,8 @@ class DatabaseSeeder extends Seeder
             [
                 'user_id' => $school->id,
                 'title' => 'Used textbooks, elementary grade',
+                'listing_type' => 'donation',
+                'price' => null,
                 'category' => 'books',
                 'quantity_value' => 3,
                 'quantity_unit' => 'box',
@@ -85,6 +91,8 @@ class DatabaseSeeder extends Seeder
             [
                 'user_id' => $nena->id,
                 'title' => 'Sorted plastic bottles',
+                'listing_type' => 'sale',
+                'price' => 160,
                 'category' => 'plastic',
                 'quantity_value' => 8,
                 'quantity_unit' => 'kg',

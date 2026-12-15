@@ -24,6 +24,15 @@
         <span class="text-xs font-semibold uppercase tracking-wide text-inksoft">{{ $listing->categoryLabel() }}</span>
     </div>
 
+    <div class="px-4 pt-2 flex items-center gap-2">
+        @if ($listing->isForSale())
+            <span class="border-2 border-rust bg-rust px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white font-display">For sale</span>
+            <span class="font-display font-bold text-lg">{{ $listing->priceLabel() }}</span>
+        @else
+            <span class="border-2 border-leaf px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-leaf font-display">Donation</span>
+        @endif
+    </div>
+
     <div class="px-4 pt-2">
         <h3 class="font-display font-bold text-base leading-snug">{{ $listing->title }}</h3>
         <p class="text-sm mt-0.5 text-inksoft">{{ $listing->quantityLabel() }} · {{ $listing->condition }}</p>
@@ -53,14 +62,14 @@
                            min="{{ now()->format('Y-m-d\TH:i') }}" required
                            aria-describedby="pickup-hint-{{ $listing->id }}"
                            class="w-full border-2 border-ink bg-white px-2 py-1.5 text-base sm:text-sm">
-                    <p id="pickup-hint-{{ $listing->id }}" class="text-xs text-inksoft">The poster confirms before your details are shared.</p>
-                    <button class="w-full py-2 text-sm font-semibold bg-ink text-kraft hover:bg-leaf transition-colors">Request this →</button>
+                    <p id="pickup-hint-{{ $listing->id }}" class="text-xs text-inksoft">{{ $listing->isForSale() ? 'The seller confirms, then you pay cash when you meet.' : 'The poster confirms before your details are shared.' }}</p>
+                    <button class="w-full py-2 text-sm font-semibold bg-ink text-kraft hover:bg-leaf transition-colors">{{ $listing->isForSale() ? 'Buy for '.$listing->priceLabel() : 'Request this' }} →</button>
                 </form>
             @elseif ($listing->status === 'available' && $listing->user_id === auth()->id())
                 <p class="text-sm text-inksoft">This is your listing.</p>
             @elseif ($listing->status === 'requested' && $listing->claimed_by === auth()->id())
                 <div class="text-sm">
-                    <p class="font-semibold">Request sent, waiting for the poster.</p>
+                    <p class="font-semibold">{{ $listing->isForSale() ? 'Purchase request sent, waiting for the seller.' : 'Request sent, waiting for the poster.' }}</p>
                     <p class="text-inksoft mt-0.5">Their contact stays hidden until they accept.</p>
                     <form method="POST" action="{{ route('listings.unclaim', $listing) }}" class="mt-1">
                         @csrf
@@ -69,7 +78,7 @@
                 </div>
             @elseif ($listing->status === 'requested' && $listing->user_id === auth()->id())
                 <div class="text-sm">
-                    <p class="font-semibold">{{ $listing->claimer->name ?? 'Someone' }} wants this.</p>
+                    <p class="font-semibold">{{ $listing->claimer->name ?? 'Someone' }} {{ $listing->isForSale() ? 'wants to buy this for '.$listing->priceLabel() : 'wants this' }}.</p>
                     <p class="text-inksoft mt-0.5">Reply: {{ $listing->claimer->email ?? 'N/A' }}</p>
                     <div class="flex gap-2 mt-2">
                         <form method="POST" action="{{ route('listings.accept', $listing) }}" class="flex-1">
@@ -83,11 +92,14 @@
                     </div>
                 </div>
             @elseif ($listing->status === 'requested')
-                <p class="text-sm text-inksoft">Requested by {{ $listing->claimer->name ?? 'someone' }}, waiting for the poster to confirm.</p>
+                <p class="text-sm text-inksoft">{{ $listing->isForSale() ? 'Buyer request from '.($listing->claimer->name ?? 'someone').', waiting for the seller to confirm.' : 'Requested by '.($listing->claimer->name ?? 'someone').', waiting for the poster to confirm.' }}</p>
             @elseif ($listing->status === 'claimed' && $listing->claimed_by === auth()->id())
                 <div class="text-sm">
-                    <p class="font-semibold">You claimed this.</p>
+                    <p class="font-semibold">{{ $listing->isForSale() ? 'You are buying this.' : 'You claimed this.' }}</p>
                     <p class="text-inksoft">Contact: {{ $listing->contact }}</p>
+                    @if ($listing->isForSale())
+                        <p class="text-inksoft mt-0.5">Agreed price: <span class="font-semibold">{{ $listing->priceLabel() }}</span>. Pay in cash on pickup.</p>
+                    @endif
                     <div class="mt-2">
                         @if ($listing->claimer_confirmed_pickup_at)
                             <p class="text-xs text-leaf font-semibold mb-1">✓ Pickup confirmed — tell the poster to log it.</p>
@@ -100,21 +112,21 @@
                         @endif
                         <form method="POST" action="{{ route('listings.unclaim', $listing) }}">
                             @csrf
-                            <button class="text-xs underline underline-offset-2 text-inksoft hover:text-ink">Release this claim</button>
+                            <button class="text-xs underline underline-offset-2 text-inksoft hover:text-ink">{{ $listing->isForSale() ? 'Cancel this purchase' : 'Release this claim' }}</button>
                         </form>
                     </div>
                 </div>
             @elseif ($listing->status === 'claimed' && $listing->user_id === auth()->id())
                 <div class="text-sm">
-                    <p class="text-inksoft mb-2">Claimed by {{ $listing->claimer->name ?? 'someone' }}.</p>
+                    <p class="text-inksoft mb-2">{{ $listing->isForSale() ? 'Buyer: ' : 'Claimed by ' }}{{ $listing->claimer->name ?? 'someone' }}.</p>
                     @if ($listing->claimer_confirmed_pickup_at)
                         <form method="POST" action="{{ route('listings.complete', $listing) }}" class="mb-2">
                             @csrf
                             <button class="w-full py-2 text-sm font-semibold bg-leaf text-white">Mark as picked up</button>
                         </form>
-                        <p class="text-xs text-inksoft mb-1">The claimer has confirmed. Log the handover to count the diversion.</p>
+                        <p class="text-xs text-inksoft mb-1">The {{ $listing->isForSale() ? 'buyer has' : 'claimer has' }} confirmed. Log the handover to count the diversion.</p>
                     @else
-                        <p class="text-xs text-inksoft mb-2">Waiting on the claimer to confirm pickup.</p>
+                        <p class="text-xs text-inksoft mb-2">Waiting on the {{ $listing->isForSale() ? 'buyer' : 'claimer' }} to confirm pickup.</p>
                     @endif
                     <form method="POST" action="{{ route('listings.release', $listing) }}">
                         @csrf
@@ -122,13 +134,13 @@
                     </form>
                 </div>
             @elseif ($listing->status === 'completed')
-                <p class="text-sm text-inksoft">Picked up by {{ $listing->claimer->name ?? 'someone' }}.</p>
+                <p class="text-sm text-inksoft">{{ $listing->isForSale() ? 'Bought by ' : 'Picked up by ' }}{{ $listing->claimer->name ?? 'someone' }}.</p>
             @else
                 <p class="text-sm text-inksoft">Claimed by {{ $listing->claimer->name ?? 'someone' }}</p>
             @endif
         @else
             @if ($listing->status === 'available')
-                <a href="{{ route('login') }}" class="block text-center w-full py-2 text-sm font-semibold bg-ink text-kraft">Log in to request</a>
+                <a href="{{ route('login') }}" class="block text-center w-full py-2 text-sm font-semibold bg-ink text-kraft">Log in to {{ $listing->isForSale() ? 'buy' : 'request' }}</a>
             @else
                 <p class="text-sm text-inksoft">{{ $listing->status === 'completed' ? 'Picked up' : ($listing->status === 'requested' ? 'Requested' : 'Claimed') }} by {{ $listing->claimer->name ?? 'someone' }}</p>
             @endif

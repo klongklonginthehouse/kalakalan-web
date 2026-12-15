@@ -20,6 +20,35 @@
     <form method="POST" action="{{ route('listings.store') }}" class="form-stagger space-y-4" enctype="multipart/form-data" id="create-listing-form">
         @csrf
 
+        @php
+            $selectedType = old('listing_type', 'donation');
+        @endphp
+
+        <fieldset>
+            <legend class="text-xs font-semibold uppercase tracking-wide text-inksoft block mb-1.5">How are you offering this?</legend>
+            <div class="grid grid-cols-2 gap-2">
+                <label data-type="donation" class="type-option border-2 border-ink bg-white px-3 py-2.5 cursor-pointer transition-colors focus-within:ring-2 focus-within:ring-leaf focus-within:ring-offset-2">
+                    <input type="radio" name="listing_type" value="donation" class="sr-only" {{ $selectedType === 'donation' ? 'checked' : '' }}>
+                    <span class="block font-semibold text-sm">Donation</span>
+                    <span class="block text-xs text-inksoft">Free for anyone to claim</span>
+                </label>
+                <label data-type="sale" class="type-option border-2 border-ink bg-white px-3 py-2.5 cursor-pointer transition-colors focus-within:ring-2 focus-within:ring-leaf focus-within:ring-offset-2">
+                    <input type="radio" name="listing_type" value="sale" class="sr-only" {{ $selectedType === 'sale' ? 'checked' : '' }}>
+                    <span class="block font-semibold text-sm">For sale</span>
+                    <span class="block text-xs text-inksoft">Set a price, cash on pickup</span>
+                </label>
+            </div>
+            @error('listing_type')<p class="text-xs text-rust mt-1">{{ $message }}</p>@enderror
+        </fieldset>
+
+        <div id="price-field" class="{{ $selectedType === 'sale' ? '' : 'hidden' }}">
+            <label for="listing-price" class="text-xs font-semibold uppercase tracking-wide text-inksoft block mb-1.5">Price (total, in pesos)</label>
+            <input type="number" step="0.01" min="0.01" name="price" id="listing-price" value="{{ old('price') }}" placeholder="e.g. 120"
+                   class="input-animated w-full border-2 border-ink bg-white px-3 py-2 text-base sm:text-sm">
+            <p class="text-xs text-inksoft mt-1">For the whole listing. Payment is cash on pickup, never in advance.</p>
+            @error('price')<p class="text-xs text-rust mt-1">{{ $message }}</p>@enderror
+        </div>
+
         <div>
             <label for="listing-category" class="text-xs font-semibold uppercase tracking-wide text-inksoft block mb-1.5">Category</label>
             <select name="category" id="listing-category" class="input-animated w-full border-2 border-ink bg-white px-3 py-2 text-base sm:text-sm">
@@ -105,6 +134,35 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
+
+    const options = document.querySelectorAll('.type-option');
+    const priceField = document.getElementById('price-field');
+    const priceInput = document.getElementById('listing-price');
+
+    function syncType() {
+        const checked = document.querySelector('input[name="listing_type"]:checked');
+        const isSale = checked?.value === 'sale';
+
+        options.forEach((option) => {
+            const active = option.dataset.type === checked?.value;
+            option.classList.toggle('bg-leaf', active);
+            option.classList.toggle('text-white', active);
+            option.classList.toggle('bg-white', !active);
+            option.querySelectorAll('span').forEach((span) => {
+                span.classList.toggle('text-inksoft', !active);
+            });
+        });
+
+        if (priceField && priceInput) {
+            priceField.classList.toggle('hidden', !isSale);
+            priceInput.required = isSale;
+        }
+    }
+
+    options.forEach((option) => {
+        option.querySelector('input')?.addEventListener('change', syncType);
+    });
+    syncType();
 });
 </script>
 @endsection

@@ -36,10 +36,10 @@
     <h2 class="font-display font-extrabold text-2xl sm:text-3xl leading-tight">Reuse begins close to home.</h2>
     <div class="text-sm text-inksoft leading-relaxed space-y-3">
         <p>
-            Most usable material does not leave the barangay, it gets thrown out because no one nearby knows someone else needs it. Kalakalan closes that gap: a shared board where residents, junk shops, schools, and NGOs can post what they have and claim what they need.
+            Most usable material does not leave the barangay, it gets thrown out because no one nearby knows someone else needs it. Kalakalan closes that gap: a shared board where residents, junk shops, schools, and NGOs can post what they have and claim what they need, or buy and sell when money is part of the deal.
         </p>
         <p>
-            Nothing is sold. Every listing is a free handoff between neighbors, and every pickup keeps a little more weight out of the landfill.
+            Some things are given away, some are sold at a fair price. Either way, every pickup keeps a little more weight out of the landfill.
         </p>
         <a href="{{ route('listings.index') }}" class="btn-interactive inline-block text-xs font-bold uppercase tracking-wider text-leaf border-b-2 border-leaf pb-0.5 hover:text-ink hover:border-ink transition-colors">Share locally → reuse → pass it on</a>
     </div>
@@ -52,7 +52,7 @@
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 form-stagger">
         @foreach ([
             ['Residents', 'Declutter the house and pass on what still works: packaging, furniture, clothes, books.'],
-            ['Junk shops', 'Post sorted scrap and surplus so buyers and makers can find it before it is hauled away.'],
+            ['Junk shops', 'Buy scrap by the kilo and sell sorted material to makers and neighbors before it is hauled away.'],
             ['Schools', 'Source art materials, books, and project supplies, and pass on what the school has outgrown.'],
             ['NGOs', 'Coordinate donations and relief supplies with neighbors who actually have them on hand.'],
         ] as [$role, $body])

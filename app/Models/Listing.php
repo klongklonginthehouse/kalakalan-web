@@ -28,6 +28,8 @@ class Listing extends Model
 
     protected $fillable = [
         'title',
+        'listing_type',
+        'price',
         'category',
         'quantity_value',
         'quantity_unit',
@@ -46,6 +48,7 @@ class Listing extends Model
 
     protected $casts = [
         'quantity_value' => 'decimal:2',
+        'price' => 'decimal:2',
         'claimed_at' => 'datetime',
         'scheduled_pickup_at' => 'datetime',
         'completed_at' => 'datetime',
@@ -78,6 +81,44 @@ class Listing extends Model
         }
 
         return $query;
+    }
+
+    /** Filter by listing type: donation, sale, or all. */
+    public function scopeType($query, ?string $type)
+    {
+        if ($type && $type !== 'all') {
+            $query->where('listing_type', $type);
+        }
+
+        return $query;
+    }
+
+    public function isForSale(): bool
+    {
+        return $this->listing_type === 'sale';
+    }
+
+    public function isDonation(): bool
+    {
+        return ! $this->isForSale();
+    }
+
+    public function typeLabel(): string
+    {
+        return $this->isForSale() ? 'For sale' : 'Donation';
+    }
+
+    /** Short display price, e.g. ₱120 or ₱120.50. Null for donations. */
+    public function priceLabel(): ?string
+    {
+        if (! $this->isForSale() || $this->price === null) {
+            return null;
+        }
+
+        $amount = (float) $this->price;
+        $decimals = $amount == floor($amount) ? 0 : 2;
+
+        return '₱'.number_format($amount, $decimals);
     }
 
     public function categoryLabel(): string
@@ -138,6 +179,8 @@ class Listing extends Model
             'id' => $this->id,
             'title' => $this->title,
             'description' => $this->description,
+            'listing_type' => $this->listing_type,
+            'price' => $this->price,
             'category' => $this->category,
             'location' => $this->location,
             'status' => $this->status,

@@ -17,7 +17,8 @@ Built with modern JavaScript and Alpine.js for interactive UI components, using 
 - **Categories**: Paper, Plastic, Metal, Glass, Textiles, Furniture, Electronics, Books, Other
 - **Conditions**: Like new, Good, Fair/worn, For parts/scrap
 - **Units**: kg, pcs, sack(s), box(es)
-- **Search & Filter**: Browse by category, status, and keywords
+- **Offer Type**: each listing is a free donation or a sale with a total asking price
+- **Search & Filter**: Browse by category, status, offer type, and keywords
 
 ### 2. User Roles & Permissions
 - **Resident**: Can post, claim, and manage own listings
@@ -26,8 +27,8 @@ Built with modern JavaScript and Alpine.js for interactive UI components, using 
 - **Admin**: Full access to moderate listings and users, export data
 
 ### 3. Material Flow Process
-1. **Post** - List materials (photo, description, location, contact)
-2. **Request** - Others propose pickup times
+1. **Post** - List materials (photo, description, location, contact), as a donation or with a price
+2. **Request** - Others propose pickup times, or agree to the listed price
 3. **Confirm** - Poster accepts request (contact details revealed)
 4. **Coordinate** - Arrange pickup in public locations
 5. **Complete** - Poster confirms pickup (tracks diversion metrics)
@@ -46,6 +47,7 @@ The system uses a comprehensive database with the following key tables:
 
 #### `listings` table:
 - Core material information (title, category, condition, quantity)
+- Offer type (`donation` or `sale`) with an optional total asking price
 - Status tracking (available, requested, claimed, completed)
 - Foreign keys to `users` for poster andclaimer
 - Timestamps for claims and completions
@@ -99,6 +101,7 @@ The system uses a comprehensive database with the following key tables:
 
 ## Community Features
 - **Poster contact details** revealed only after a request is accepted
+- **Cash on pickup** for sale listings; the app records the agreed price but never handles the money
 - **Public meeting spots** recommended for pickups
 - **Safety guidelines** for in-person exchanges
 - **Verification badges** for trusted users

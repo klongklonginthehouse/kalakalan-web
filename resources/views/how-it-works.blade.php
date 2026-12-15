@@ -9,7 +9,7 @@
             From leftover<br>to local resource.
         </h1>
         <p class="mt-5 text-base sm:text-lg text-inksoft max-w-2xl leading-relaxed">
-            Kalakalan connects neighbors who have usable materials with neighbors who need them. No fees, no middlemen, just a listing, a claim, and a handoff.
+            Kalakalan connects neighbors who have usable materials with neighbors who need them. Give it away or sell it, claim it or buy it, then meet for the handoff.
         </p>
         <div class="mt-7 flex flex-wrap gap-3">
             <a href="{{ route('listings.create') }}" class="btn-interactive btn-primary px-5 py-3 bg-leaf text-white font-semibold text-xs uppercase tracking-wider border border-ink">Post something</a>
@@ -24,10 +24,10 @@
 
     <ol class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 form-stagger">
         @foreach ([
-            ['01', 'Post a material', 'Snap a photo, add a short description, and set the condition and quantity. Pick a category so the right people can find it.'],
-            ['02', 'Find a useful item', 'Browse by category or search the marketplace. Each listing shows its condition, location, and current status.'],
-            ['03', 'Request & get confirmed', 'Pick a pickup time and send a request. The owner accepts or declines; your contact details are only shared once they accept.'],
-            ['04', 'Agree on a safe pickup', 'Once the request is accepted, both sides can reach each other and agree on a public meeting spot during daytime. Check the item before you take it home.'],
+            ['01', 'Post a material', 'Snap a photo, add a short description, and set the condition and quantity. Choose Donation to give it away, or For sale to set a price.'],
+            ['02', 'Find a useful item', 'Browse by category or search the marketplace. Each listing shows its condition, location, price or donation tag, and current status.'],
+            ['03', 'Request or buy', 'Pick a pickup time and send a request. The owner accepts or declines; your contact details are only shared once they accept.'],
+            ['04', 'Agree on a safe pickup', 'Once the request is accepted, both sides can reach each other and agree on a public meeting spot during daytime. For a sale, pay in cash when you meet, never in advance. Check the item before you take it home.'],
             ['05', 'Mark picked up', 'Once the handoff happens, the owner marks it picked up, that is what keeps the listings honest and the totals accurate.'],
         ] as [$number, $heading, $body])
             <li class="border border-ink bg-card p-5 flex flex-col card-interactive">
@@ -68,8 +68,9 @@
             @foreach ([
                 'Meet in a public, well lit place: a barangay hall, a school gate, a covered court.',
                 'Check the item before you take it. Kalakalan does not inspect or guarantee condition.',
+                'For a sale, pay in cash on pickup. Never send money before the item is in your hands.',
                 'Bring help for anything heavy or sharp, and never enter a stranger\'s home alone.',
-                'If something feels off, cancel the claim. A free item is not worth the risk.',
+                'If something feels off, cancel the claim. No item is worth the risk.',
             ] as $tip)
                 <li class="px-5 py-3.5 flex gap-3 leading-relaxed">
                     <span class="text-leaf font-bold shrink-0">✓</span>

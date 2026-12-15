@@ -130,6 +130,7 @@
                 <tr class="bg-ink text-white text-left text-[11px] uppercase tracking-wider">
                     <th class="px-4 py-2.5 font-semibold">Title</th>
                     <th class="px-4 py-2.5 font-semibold">Posted by</th>
+                    <th class="px-4 py-2.5 font-semibold">Type</th>
                     <th class="px-4 py-2.5 font-semibold">Status</th>
                     <th class="px-4 py-2.5"></th>
                 </tr>
@@ -139,6 +140,13 @@
                     <tr class="hover:bg-kraft/60">
                         <td class="px-4 py-2.5 font-medium">{{ $listing->title }}</td>
                         <td class="px-4 py-2.5 text-inksoft">{{ $listing->user->name }}</td>
+                        <td class="px-4 py-2.5">
+                            @if ($listing->isForSale())
+                                <span class="font-semibold">{{ $listing->priceLabel() }}</span>
+                            @else
+                                <span class="text-inksoft">Donation</span>
+                            @endif
+                        </td>
                         <td class="px-4 py-2.5">
                             <span class="inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider border border-ink/20 {{ $statusPill[$listing->status] ?? 'bg-line text-ink' }}">
                                 {{ $listing->status === 'completed' ? 'Picked up' : ucfirst($listing->status) }}

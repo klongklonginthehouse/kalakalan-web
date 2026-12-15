@@ -19,6 +19,7 @@ class ListingController extends Controller
     {
         $status = $request->get('status', 'available');
         $category = $request->get('category', 'all');
+        $type = $request->get('type', 'all');
         $search = $request->get('q');
 
         // Scout's search() is a static model entry point, not an Eloquent
@@ -29,12 +30,14 @@ class ListingController extends Controller
             ? Listing::search($search)
                 ->query(fn ($q) => $q->with(['user', 'claimer'])
                     ->category($category)
+                    ->type($type)
                     ->status($status)
                     ->latest())
                 ->paginate(9)
             : Listing::query()
                 ->with(['user', 'claimer'])
                 ->category($category)
+                ->type($type)
                 ->status($status)
                 ->latest()
                 ->paginate(9);
@@ -59,6 +62,7 @@ class ListingController extends Controller
             'categories' => config('kalakalan.categories'),
             'activeCategory' => $category,
             'activeStatus' => $status,
+            'activeType' => $type,
             'search' => $search,
             'counts' => $counts,
         ]);
@@ -70,12 +74,21 @@ class ListingController extends Controller
             'categories' => config('kalakalan.categories'),
             'conditions' => config('kalakalan.conditions'),
             'units' => config('kalakalan.units'),
+            'types' => config('kalakalan.listing_types'),
         ]);
     }
 
     public function store(StoreListingRequest $request)
     {
         $data = $request->validated();
+
+        // Older clients and tests may omit listing_type. Treat that as a
+        // donation, and never keep a price on something being given away.
+        $data['listing_type'] ??= 'donation';
+
+        if ($data['listing_type'] === 'donation') {
+            $data['price'] = null;
+        }
 
         if ($request->hasFile('photo')) {
             $data['photo_path'] = $request->file('photo')->store('listings', 'public');
@@ -118,7 +131,9 @@ class ListingController extends Controller
 
         $listing->user->notify(new ClaimRequested($listing->fresh()));
 
-        return back()->with('status', 'Request sent. The poster will confirm, and their contact details will stay hidden until they do.');
+        return back()->with('status', $listing->isForSale()
+            ? 'Purchase request sent. The seller will confirm, then you can arrange cash payment and pickup.'
+            : 'Request sent. The poster will confirm, and their contact details will stay hidden until they do.');
     }
 
     /** Poster accepts a pending request, locking in the pickup. */
@@ -144,7 +159,9 @@ class ListingController extends Controller
 
         $claimer->notify(new ClaimAccepted($listing));
 
-        return back()->with('status', 'Request accepted. Your contact details are now visible to '.$claimer->name.'.');
+        return back()->with('status', $listing->isForSale()
+            ? 'Purchase accepted. Your contact details are now visible to '.$claimer->name.'. Agree on cash payment when you meet.'
+            : 'Request accepted. Your contact details are now visible to '.$claimer->name.'.');
     }
 
     /** Poster declines a pending request, returning the item to the board. */
@@ -202,7 +219,9 @@ class ListingController extends Controller
 
         $claimer->notify(new ListingCompleted($listing));
 
-        return back()->with('status', 'Marked as picked up. Thanks for keeping it out of the landfill.');
+        return back()->with('status', $listing->isForSale()
+            ? 'Sale completed. Thanks for keeping it out of the landfill.'
+            : 'Marked as picked up. Thanks for keeping it out of the landfill.');
     }
 
     /** Claimer confirms the handover happened, so the poster can log it. */
